@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>ATK Flow Pro • Sistem Manajemen In, Out & Stock ATK (Google Apps Script Ready)</title>
+    <title>ATK Flow Pro • Sistem Manajemen In, Out & Stock ATK</title>
     <!-- Google Fonts: Plus Jakarta Sans & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,7 +46,6 @@
         body {
             -webkit-tap-highlight-color: transparent;
         }
-        /* Custom Subtle Scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -91,7 +90,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- LOGIN SCREEN (Ditampilkan sebelum user berhasil Login)                -->
+    <!-- LOGIN SCREEN                                                          -->
     <!-- ===================================================================== -->
     <div id="login-screen" class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 bg-pastel-cream dark:bg-pastel-slateDark">
         <div class="max-w-md w-full bg-white dark:bg-pastel-slateCard rounded-3xl shadow-2xl border border-pastel-grey dark:border-pastel-slateBorder overflow-hidden fade-in">
@@ -125,7 +124,6 @@
                     <div class="relative">
                         <i class="ph-duotone ph-user-circle absolute left-3.5 top-1/2 -translate-y-1/2 text-lg text-pastel-darkBlue dark:text-pastel-blue"></i>
                         <select id="login-user-select" required class="w-full pl-10 pr-4 py-3 rounded-2xl bg-pastel-cream dark:bg-slate-800 border border-pastel-grey dark:border-pastel-slateBorder text-xs sm:text-sm font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-pastel-blue">
-                            <!-- Populated dynamically -->
                         </select>
                     </div>
                 </div>
@@ -143,7 +141,6 @@
                     </div>
                 </div>
 
-                <!-- Alert Pesan Error Login / Access Revoked -->
                 <div id="login-error-box" class="hidden p-3 rounded-2xl bg-rose-50 dark:bg-rose-900/30 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2">
                     <i class="ph-fill ph-warning-circle text-base shrink-0 mt-0.5"></i>
                     <span id="login-error-text">PIN salah atau akses ditolak.</span>
@@ -154,7 +151,6 @@
                     Masuk ke Aplikasi
                 </button>
 
-                <!-- Tombol Beralih ke Form Register -->
                 <div class="pt-3 border-t border-pastel-grey/70 dark:border-pastel-slateBorder text-center">
                     <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Belum memiliki akun atau akses aplikasi?</p>
                     <button type="button" onclick="toggleAuthMode('register')" class="w-full py-2.5 px-4 rounded-2xl bg-pastel-creamDark/80 hover:bg-pastel-blueLight/70 dark:bg-slate-800 dark:hover:bg-slate-700 border border-pastel-grey dark:border-pastel-slateBorder text-xs font-bold text-pastel-darkBlue dark:text-pastel-blueLight flex items-center justify-center gap-2 transition">
@@ -211,7 +207,6 @@
                     Daftar & Kirim ke WA Admin
                 </button>
 
-                <!-- Panel Konfirmasi & Tombol Kirim WA ke Admin setelah Register -->
                 <div id="register-wa-result" class="hidden p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-900/25 border border-emerald-200 dark:border-emerald-800 space-y-2.5 fade-in">
                     <div class="flex items-start gap-2 text-xs text-emerald-800 dark:text-emerald-200">
                         <i class="ph-fill ph-check-circle text-base text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5"></i>
@@ -234,7 +229,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- AUTHENTICATED APP SHELL (Ditampilkan setelah Login berhasil)          -->
+    <!-- AUTHENTICATED APP SHELL                                               -->
     <!-- ===================================================================== -->
     <div id="app-shell" class="hidden min-h-screen flex-col lg:flex-row pb-20 lg:pb-0">
 
@@ -267,9 +262,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">Pilih Penerima Notifikasi (Admin & Petugas):</label>
-                    <div id="wa-recipients-list" class="space-y-2">
-                        <!-- Populated dynamically -->
-                    </div>
+                    <div id="wa-recipients-list" class="space-y-2"></div>
                 </div>
             </div>
             <div class="px-5 py-3.5 bg-pastel-creamDark/60 dark:bg-slate-800/60 border-t border-pastel-grey dark:border-pastel-slateBorder flex justify-end">
@@ -280,7 +273,7 @@
         </div>
     </div>
 
-    <!-- MODAL 2: KODE GOOGLE APPS SCRIPT (Code.gs) SIAP DEPLOY -->
+    <!-- MODAL 2: KODE GOOGLE APPS SCRIPT (Code.gs) -->
     <div id="gas-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-5">
         <div class="bg-white dark:bg-pastel-slateCard rounded-3xl shadow-2xl max-w-3xl w-full border border-pastel-grey dark:border-pastel-slateBorder overflow-hidden flex flex-col max-h-[90vh] fade-in">
             <div class="px-5 py-4 bg-pastel-blueLight/70 dark:bg-pastel-darkBlue/50 border-b border-pastel-grey dark:border-pastel-slateBorder flex items-center justify-between">
@@ -297,9 +290,7 @@
                     <i class="ph ph-x text-lg"></i>
                 </button>
             </div>
-
             <div class="p-5 overflow-y-auto space-y-4 flex-1">
-                <!-- Langkah Deploy Singkat -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
                     <div class="p-3 rounded-2xl bg-pastel-cream dark:bg-slate-800/70 border border-pastel-grey dark:border-pastel-slateBorder">
                         <span class="font-bold text-pastel-darkBlue dark:text-pastel-blue block mb-1">1. Buka Spreadsheet</span>
@@ -307,28 +298,15 @@
                     </div>
                     <div class="p-3 rounded-2xl bg-pastel-cream dark:bg-slate-800/70 border border-pastel-grey dark:border-pastel-slateBorder">
                         <span class="font-bold text-pastel-darkBlue dark:text-pastel-blue block mb-1">2. Tempel Kode</span>
-                        <p class="text-slate-600 dark:text-slate-400">Salin kode <b>Code.gs</b> di bawah ini ke file <code>Code.gs</code>, dan tempel file HTML ini ke <code>Index.html</code>.</p>
+                        <p class="text-slate-600 dark:text-slate-400">Salin kode <b>Code.gs</b> ke Apps Script dan deploy sebagai Aplikasi Web.</p>
                     </div>
                     <div class="p-3 rounded-2xl bg-pastel-cream dark:bg-slate-800/70 border border-pastel-grey dark:border-pastel-slateBorder">
-                        <span class="font-bold text-pastel-darkBlue dark:text-pastel-blue block mb-1">3. Deploy Web App</span>
-                        <p class="text-slate-600 dark:text-slate-400">Klik <b>Terapkan &rarr; Deployment Baru &rarr; Aplikasi Web</b>. Sheet otomatis terbentuk saat dibuka!</p>
+                        <span class="font-bold text-pastel-darkBlue dark:text-pastel-blue block mb-1">3. Hubungkan ke Vercel</span>
+                        <p class="text-slate-600 dark:text-slate-400">Tempel URL <code>/exec</code> ke variabel <code>GAS_API_URL</code> di bagian bawah file HTML ini.</p>
                     </div>
-                </div>
-
-                <!-- Code Viewer -->
-                <div class="relative">
-                    <div class="flex items-center justify-between bg-slate-800 text-slate-200 px-4 py-2.5 rounded-t-2xl border-b border-slate-700">
-                        <span class="text-xs font-mono font-semibold text-pastel-blueLight">Code.gs (Google Apps Script Backend)</span>
-                        <button onclick="copyGasCode()" class="px-3 py-1.5 rounded-xl bg-pastel-blue text-slate-900 hover:bg-white text-xs font-bold flex items-center gap-1.5 transition">
-                            <i class="ph-bold ph-copy"></i> Salin Code.gs
-                        </button>
-                    </div>
-                    <textarea id="gas-code-textarea" readonly rows="14" class="w-full p-4 bg-slate-900 text-emerald-300 font-mono text-xs rounded-b-2xl focus:outline-none leading-relaxed resize-none"></textarea>
                 </div>
             </div>
-
-            <div class="px-5 py-3.5 bg-pastel-creamDark/60 dark:bg-slate-800/60 border-t border-pastel-grey dark:border-pastel-slateBorder flex items-center justify-between">
-                <span class="text-[11px] text-slate-500 dark:text-slate-400">Mendukung sinkronisasi dua arah dengan Google Sheets & Google Drive</span>
+            <div class="px-5 py-3.5 bg-pastel-creamDark/60 dark:bg-slate-800/60 border-t border-pastel-grey dark:border-pastel-slateBorder flex justify-end">
                 <button onclick="closeGasModal()" class="px-4 py-2 text-xs font-semibold rounded-xl bg-pastel-darkBlue text-white hover:bg-pastel-darkBlueHover transition">
                     Tutup Panduan
                 </button>
@@ -357,7 +335,6 @@
             <form id="form-confirm-delivery" onsubmit="submitDeliveryWithProof(event)" class="p-5 overflow-y-auto space-y-4 flex-1">
                 <input type="hidden" id="del-req-id">
 
-                <!-- Ringkasan Item yang Akan Diserahkan -->
                 <div class="p-3.5 rounded-2xl bg-pastel-cream dark:bg-slate-800/80 border border-pastel-grey dark:border-pastel-slateBorder space-y-1.5 text-xs">
                     <div class="flex items-center justify-between">
                         <span class="text-slate-400 font-semibold">ID Request &bull; Pemohon</span>
@@ -369,14 +346,12 @@
                     </div>
                 </div>
 
-                <!-- Area Upload / Kamera Bukti Foto -->
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
                         <label class="text-xs font-bold text-slate-700 dark:text-slate-200">Foto Bukti Penyerahan <span class="text-rose-500">*</span></label>
                         <span class="text-[10px] text-slate-400">Otomatis dikompres (Maks 1024px)</span>
                     </div>
 
-                    <!-- Dropzone / Camera Trigger -->
                     <label id="del-photo-dropzone" for="del-photo-input" class="cursor-pointer flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-dashed border-pastel-blue dark:border-pastel-blue/50 bg-pastel-cream/70 dark:bg-slate-800/50 hover:bg-pastel-blueLight/40 dark:hover:bg-slate-800 transition text-center gap-2">
                         <div class="w-12 h-12 rounded-2xl bg-pastel-blueLight dark:bg-pastel-darkBlue text-pastel-darkBlue dark:text-pastel-blueLight flex items-center justify-center">
                             <i class="ph-duotone ph-camera-plus text-2xl"></i>
@@ -388,7 +363,6 @@
                     </label>
                     <input type="file" id="del-photo-input" accept="image/*" capture="environment" onchange="handleDeliveryPhotoChange(event)" class="hidden">
 
-                    <!-- Preview Container -->
                     <div id="del-photo-preview-box" class="hidden relative rounded-2xl overflow-hidden border border-pastel-grey dark:border-pastel-slateBorder bg-slate-900">
                         <img id="del-photo-preview-img" src="" alt="Preview Bukti Penyerahan" class="w-full max-h-56 object-contain mx-auto">
                         <div class="p-2.5 bg-slate-900/90 flex items-center justify-between gap-2">
@@ -405,7 +379,6 @@
                     </div>
                 </div>
 
-                <!-- Nama Penerima / Catatan Serah Terima -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">Catatan / Nama Penerima Barang</label>
                     <input type="text" id="del-receiver-note" placeholder="Contoh: Diterima langsung oleh Andi di meja resepsionis" required class="w-full px-4 py-2.5 rounded-2xl bg-pastel-cream dark:bg-slate-800 border border-pastel-grey dark:border-pastel-slateBorder text-xs sm:text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-pastel-blue">
@@ -423,7 +396,7 @@
         </div>
     </div>
 
-    <!-- MODAL 4: PRATINJAU BUKTI FOTO PENYERAHAN (FULL VIEW) -->
+    <!-- MODAL 4: PRATINJAU BUKTI FOTO PENYERAHAN -->
     <div id="proof-viewer-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4">
         <div class="bg-white dark:bg-pastel-slateCard rounded-3xl shadow-2xl max-w-xl w-full border border-pastel-grey dark:border-pastel-slateBorder overflow-hidden flex flex-col max-h-[92vh] fade-in">
             <div class="px-5 py-3.5 bg-pastel-creamDark/70 dark:bg-slate-800 border-b border-pastel-grey dark:border-pastel-slateBorder flex items-center justify-between">
@@ -546,7 +519,6 @@
                     <div>
                         <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Kategori</label>
                         <select id="edit-item-category" class="w-full px-3.5 py-2.5 rounded-2xl bg-pastel-cream dark:bg-slate-800 border border-pastel-grey dark:border-pastel-slateBorder text-sm font-semibold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-pastel-blue">
-                            <!-- Populated dynamically -->
                         </select>
                     </div>
                 </div>
@@ -585,13 +557,11 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- DESKTOP SIDEBAR (Visible on lg and above, toggleable via Sidebar btn) -->
+    <!-- DESKTOP SIDEBAR                                                       -->
     <!-- ===================================================================== -->
     <aside id="desktop-sidebar" class="hidden lg:flex lg:w-72 lg:flex-col lg:fixed lg:inset-y-0 bg-white dark:bg-pastel-slateCard border-r border-pastel-grey dark:border-pastel-slateBorder z-30 transition-transform duration-300 ease-in-out">
-        <!-- Sidebar Brand -->
         <div class="p-6 border-b border-pastel-grey/70 dark:border-pastel-slateBorder flex items-center justify-between gap-2">
             <div class="flex items-center gap-3.5 min-w-0">
-                <!-- Custom Brand Logo S -->
                 <div class="w-11 h-11 rounded-2xl overflow-hidden shadow-soft shrink-0 bg-[#0066F5]">
                     <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
                         <defs>
@@ -601,11 +571,8 @@
                             </linearGradient>
                         </defs>
                         <rect width="100" height="100" fill="url(#brandGradDesktop)"/>
-                        <!-- Subtle Long Shadow -->
                         <polygon points="75,24 100,49 100,100 45,100 22,77" fill="#003E9C" opacity="0.38"/>
-                        <!-- Tilted Rounded White Badge -->
                         <path d="M31 20 L74 22 C79 22 82 26 81 31 L77 72 C76 77 72 80 67 80 L26 82 C21 82 18 78 19 73 L23 28 C24 23 27 20 31 20 Z" fill="#FFFFFF"/>
-                        <!-- Stylized Letter S -->
                         <path d="M63 36 H46 C41.5 36 38.5 39 38.5 43 C38.5 47 41.5 49.5 46 50 L53 50.8 C57.5 51.3 60.5 54 60.5 58.2 C60.5 62.5 57.2 65.5 52.5 65.5 H36.5" fill="none" stroke="#0066F5" stroke-width="7.5" stroke-linecap="butt" stroke-linejoin="round"/>
                     </svg>
                 </div>
@@ -617,13 +584,11 @@
                     <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate">In • Out • Stock & Sheets Sync</p>
                 </div>
             </div>
-            <!-- Tombol Hide Sidebar di dalam Sidebar -->
             <button onclick="toggleDesktopSidebar()" class="p-2 rounded-xl text-slate-400 hover:text-pastel-darkBlue hover:bg-pastel-cream dark:hover:bg-slate-800 transition shrink-0" title="Sembunyikan Sidebar">
                 <i class="ph-bold ph-sidebar-simple text-lg"></i>
             </button>
         </div>
 
-        <!-- Environment / Sync Status Pill -->
         <div class="px-5 pt-4">
             <div id="desktop-env-badge" class="p-3 rounded-2xl bg-pastel-cream dark:bg-slate-800/80 border border-pastel-grey dark:border-pastel-slateBorder flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
@@ -633,22 +598,18 @@
                         <div id="env-subtitle" class="text-[10px] text-slate-500 dark:text-slate-400">Siap deploy ke Google Sheets</div>
                     </div>
                 </div>
-                <button onclick="openGasModal()" class="p-1.5 rounded-xl bg-pastel-blueLight/80 dark:bg-pastel-darkBlue text-pastel-darkBlue dark:text-pastel-blueLight hover:opacity-80 transition" title="Lihat Kode Google Apps Script">
+                <button onclick="openGasModal()" class="p-1.5 rounded-xl bg-pastel-blueLight/80 dark:bg-pastel-darkBlue text-pastel-darkBlue dark:text-pastel-blueLight hover:opacity-80 transition" title="Lihat Panduan Google Apps Script">
                     <i class="ph-bold ph-code text-base"></i>
                 </button>
             </div>
         </div>
 
-        <!-- Sidebar Navigation -->
-        <nav id="desktop-nav-list" class="flex-1 px-4 py-5 space-y-1.5 overflow-y-auto">
-            <!-- Populated dynamically based on role -->
-        </nav>
+        <nav id="desktop-nav-list" class="flex-1 px-4 py-5 space-y-1.5 overflow-y-auto"></nav>
 
-        <!-- Sidebar Bottom: GAS Code Button & Logout -->
         <div class="p-4 border-t border-pastel-grey/70 dark:border-pastel-slateBorder space-y-2">
             <button onclick="openGasModal()" class="w-full py-2.5 px-3.5 rounded-2xl bg-pastel-creamDark/80 hover:bg-pastel-blueLight/60 dark:bg-slate-800 dark:hover:bg-slate-700 border border-pastel-grey dark:border-pastel-slateBorder text-xs font-bold text-pastel-darkBlue dark:text-pastel-blueLight flex items-center justify-center gap-2 transition">
                 <i class="ph-duotone ph-google-logo text-base"></i>
-                <span>Kode Apps Script (Code.gs)</span>
+                <span>Info Koneksi Sheets</span>
             </button>
             <button onclick="handleLogout()" class="w-full py-2.5 px-3.5 rounded-2xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-900/25 dark:hover:bg-rose-900/40 border border-rose-200/70 dark:border-rose-800/50 text-xs font-bold text-rose-600 dark:text-rose-400 flex items-center justify-center gap-2 transition">
                 <i class="ph-bold ph-sign-out text-base"></i>
@@ -658,15 +619,12 @@
     </aside>
 
     <!-- ===================================================================== -->
-    <!-- MAIN WRAPPER (Header + Content Area)                                  -->
+    <!-- MAIN WRAPPER                                                          -->
     <!-- ===================================================================== -->
     <div id="main-content-wrapper" class="flex-1 lg:pl-72 flex flex-col min-w-0 transition-all duration-300 ease-in-out">
 
-        <!-- TOP STICKY HEADER (Responsive across Smartphone, Tablet, PC) -->
         <header class="sticky top-0 z-30 bg-white/90 dark:bg-pastel-slateCard/90 backdrop-blur-md border-b border-pastel-grey dark:border-pastel-slateBorder">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
-                
-                <!-- Mobile/Tablet Brand Logo (Hidden on Desktop since Sidebar shows it) -->
                 <div class="flex items-center gap-2.5 lg:hidden">
                     <div class="w-9 h-9 rounded-xl overflow-hidden shadow-sm shrink-0 bg-[#0066F5]">
                         <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -682,7 +640,6 @@
                     </div>
                 </div>
 
-                <!-- Desktop Sidebar Toggle Button & Page Title -->
                 <div class="hidden lg:flex items-center gap-3.5 min-w-0">
                     <button onclick="toggleDesktopSidebar()" id="header-sidebar-toggle" class="p-2.5 rounded-xl bg-pastel-cream dark:bg-slate-800 border border-pastel-grey dark:border-pastel-slateBorder text-pastel-darkBlue dark:text-pastel-blue hover:bg-pastel-blueLight/60 dark:hover:bg-slate-700 transition shrink-0" title="Tampilkan / Sembunyikan Sidebar">
                         <i class="ph-bold ph-sidebar-simple text-lg"></i>
@@ -693,50 +650,38 @@
                     </div>
                 </div>
 
-                <!-- Right Action Controls: Logged-in User Info, Logout, GAS Button (Mobile), Notification Bell, Theme Toggle -->
                 <div class="flex items-center gap-1.5 sm:gap-2.5 ml-auto">
-                    
-                    <!-- Logged-In User Badge (Read-only, ganti akun melalui Logout) -->
                     <div class="flex items-center gap-2 bg-pastel-cream dark:bg-slate-800 px-3 py-1.5 rounded-2xl border border-pastel-grey dark:border-pastel-slateBorder">
                         <i class="ph-duotone ph-user-circle text-lg text-pastel-darkBlue dark:text-pastel-blue hidden sm:inline"></i>
                         <div class="flex flex-col max-w-[110px] sm:max-w-[165px]">
                             <span id="logged-user-name" class="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate leading-tight">-</span>
                             <span id="logged-user-dept" class="text-[10px] text-slate-400 truncate leading-tight hidden sm:block">-</span>
                         </div>
-                        <span id="active-role-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-pastel-darkBlue text-white shrink-0">
-                            ADMIN
-                        </span>
+                        <span id="active-role-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-pastel-darkBlue text-white shrink-0">ADMIN</span>
                     </div>
 
-                    <!-- Mobile/Tablet GAS Code Button -->
-                    <button onclick="openGasModal()" class="lg:hidden p-2.5 rounded-xl bg-pastel-cream dark:bg-slate-800 border border-pastel-grey dark:border-pastel-slateBorder text-pastel-darkBlue dark:text-pastel-blue hover:bg-pastel-blueLight/50 transition" title="Kode Google Apps Script">
+                    <button onclick="openGasModal()" class="lg:hidden p-2.5 rounded-xl bg-pastel-cream dark:bg-slate-800 border border-pastel-grey dark:border-pastel-slateBorder text-pastel-darkBlue dark:text-pastel-blue hover:bg-pastel-blueLight/50 transition" title="Info Google Apps Script">
                         <i class="ph-bold ph-code text-base"></i>
                     </button>
 
-                    <!-- Notification Bell -->
                     <div class="relative">
                         <button id="notif-bell-btn" onclick="toggleNotifDropdown()" class="relative p-2.5 rounded-xl bg-pastel-cream dark:bg-slate-800 border border-pastel-grey dark:border-pastel-slateBorder text-slate-600 dark:text-slate-300 hover:bg-pastel-blueLight/50 dark:hover:bg-slate-700 transition" title="Notifikasi Permintaan ATK">
                             <i class="ph-bold ph-bell text-base sm:text-lg"></i>
                             <span id="notif-badge" class="hidden absolute -top-1 -right-1 w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow">0</span>
                         </button>
-                        <!-- Dropdown Notif -->
                         <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-pastel-slateCard rounded-2xl shadow-2xl border border-pastel-grey dark:border-pastel-slateBorder overflow-hidden z-50">
                             <div class="px-4 py-3 bg-pastel-creamDark/60 dark:bg-slate-800 border-b border-pastel-grey dark:border-pastel-slateBorder flex items-center justify-between">
                                 <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Notifikasi Permintaan & WA</span>
                                 <button onclick="markAllNotifsRead()" class="text-[11px] text-pastel-darkBlue dark:text-pastel-blue hover:underline font-semibold">Tandai Dibaca</button>
                             </div>
-                            <div id="notif-list" class="max-h-72 overflow-y-auto divide-y divide-pastel-grey/60 dark:divide-pastel-slateBorder">
-                                <!-- Notif items -->
-                            </div>
+                            <div id="notif-list" class="max-h-72 overflow-y-auto divide-y divide-pastel-grey/60 dark:divide-pastel-slateBorder"></div>
                         </div>
                     </div>
 
-                    <!-- Theme Toggle -->
                     <button onclick="toggleTheme()" class="p-2.5 rounded-xl bg-pastel-cream dark:bg-slate-800 border border-pastel-grey dark:border-pastel-slateBorder text-slate-600 dark:text-slate-300 hover:bg-pastel-blueLight/50 dark:hover:bg-slate-700 transition" title="Ganti Tema Light / Dark">
                         <i id="theme-icon" class="ph-bold ph-moon text-base sm:text-lg"></i>
                     </button>
 
-                    <!-- Logout Button -->
                     <button onclick="handleLogout()" class="p-2.5 sm:px-3.5 sm:py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-900/30 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 text-xs font-bold flex items-center gap-1.5 transition" title="Logout / Keluar">
                         <i class="ph-bold ph-sign-out text-base"></i>
                         <span class="hidden sm:inline">Logout</span>
@@ -745,10 +690,9 @@
             </div>
         </header>
 
-        <!-- MAIN WORKSPACE -->
         <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
 
-            <!-- PENDING REQUEST ALERT BANNER (Visible to Admin & Petugas) -->
+            <!-- PENDING REQUEST ALERT BANNER -->
             <div id="pending-alert-banner" class="hidden mb-6 p-4 rounded-2xl bg-pastel-blueLight/80 dark:bg-pastel-darkBlue/40 border border-pastel-blue dark:border-pastel-blue/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5 shadow-card fade-in">
                 <div class="flex items-center gap-3.5">
                     <div class="w-11 h-11 rounded-2xl bg-pastel-darkBlue text-white flex items-center justify-center shrink-0 shadow-sm">
@@ -769,7 +713,7 @@
                 </div>
             </div>
 
-            <!-- ACCESS DENIED VIEW (When User Access Granted is Revoked) -->
+            <!-- ACCESS DENIED VIEW -->
             <div id="access-denied-view" class="hidden py-14 sm:py-20 text-center max-w-md mx-auto fade-in">
                 <div class="w-20 h-20 rounded-3xl bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto mb-5 shadow-sm">
                     <i class="ph-duotone ph-lock-key text-4xl"></i>
@@ -783,12 +727,8 @@
                 </button>
             </div>
 
-            <!-- ================================================================= -->
-            <!-- TAB 1: MONITORING (Sisa Stock, Pemasukkan, Pengeluaran + Sort)    -->
-            <!-- ================================================================= -->
+            <!-- TAB 1: MONITORING -->
             <section id="tab-monitoring" class="tab-content hidden space-y-6 fade-in">
-                
-                <!-- KPI Summary Cards -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div class="bg-white dark:bg-pastel-slateCard p-5 rounded-3xl border border-pastel-grey dark:border-pastel-slateBorder shadow-card flex items-center justify-between">
                         <div>
@@ -824,7 +764,7 @@
                     </div>
                 </div>
 
-                <!-- Rekap Sisa Stock Per Item (Responsive Cards on Mobile, Table on Desktop) -->
+                <!-- Rekap Sisa Stock Per Item -->
                 <div class="bg-white dark:bg-pastel-slateCard rounded-3xl border border-pastel-grey dark:border-pastel-slateBorder shadow-card overflow-hidden">
                     <div class="p-5 border-b border-pastel-grey dark:border-pastel-slateBorder flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
@@ -839,12 +779,8 @@
                         </span>
                     </div>
 
-                    <!-- Mobile/Tablet Card List -->
-                    <div id="stock-summary-cards" class="md:hidden divide-y divide-pastel-grey/60 dark:divide-pastel-slateBorder">
-                        <!-- Populated by JS -->
-                    </div>
+                    <div id="stock-summary-cards" class="md:hidden divide-y divide-pastel-grey/60 dark:divide-pastel-slateBorder"></div>
 
-                    <!-- Desktop Table -->
                     <div class="hidden md:block overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
@@ -857,14 +793,12 @@
                                     <th class="py-3.5 px-5 font-bold text-center">Status</th>
                                 </tr>
                             </thead>
-                            <tbody id="stock-summary-tbody" class="divide-y divide-pastel-grey/60 dark:divide-pastel-slateBorder text-sm">
-                                <!-- Populated by JS -->
-                            </tbody>
+                            <tbody id="stock-summary-tbody" class="divide-y divide-pastel-grey/60 dark:divide-pastel-slateBorder text-sm"></tbody>
                         </table>
                     </div>
                 </div>
 
-                <!-- Log Transaksi In & Out dengan Search & Sort By -->
+                <!-- Log Transaksi In & Out -->
                 <div class="bg-white dark:bg-pastel-slateCard rounded-3xl border border-pastel-grey dark:border-pastel-slateBorder shadow-card overflow-hidden">
                     <div class="p-5 border-b border-pastel-grey dark:border-pastel-slateBorder flex flex-col xl:flex-row xl:items-center justify-between gap-4">
                         <div>
@@ -875,15 +809,12 @@
                             <p class="text-xs text-slate-500 dark:text-slate-400">Cari item atau urutkan riwayat berdasarkan nama item dan tanggal</p>
                         </div>
 
-                        <!-- Search, Filter & Sort Controls (Touch Friendly) -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 w-full xl:w-auto">
-                            <!-- Search Input -->
                             <div class="relative">
                                 <i class="ph-bold ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
                                 <input type="text" id="monitoring-search" oninput="resetLogPageAndRender()" placeholder="Cari nama item..." class="w-full pl-9 pr-3 py-2.5 rounded-2xl bg-pastel-cream dark:bg-slate-800 border border-pastel-grey dark:border-pastel-slateBorder text-xs font-medium text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-pastel-blue">
                             </div>
 
-                            <!-- Filter Tanggal -->
                             <div class="relative flex items-center">
                                 <input type="date" id="monitoring-date-filter" onchange="resetLogPageAndRender()" title="Filter berdasarkan tanggal" class="w-full px-3.5 py-2.5 rounded-2xl bg-pastel-cream dark:bg-slate-800 border border-pastel-grey dark:border-pastel-slateBorder text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-pastel-blue">
                                 <button type="button" id="monitoring-date-clear" onclick="clearMonitoringDateFilter()" title="Reset filter tanggal" class="hidden absolute right-8 p-1 rounded-lg text-slate-400 hover:text-rose-500 transition">
@@ -891,14 +822,12 @@
                                 </button>
                             </div>
 
-                            <!-- Filter Tipe -->
                             <select id="monitoring-type-filter" onchange="resetLogPageAndRender()" class="px-3.5 py-2.5 rounded-2xl bg-pastel-cream dark:bg-slate-800 border border-pastel-grey dark:border-pastel-slateBorder text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-pastel-blue">
                                 <option value="ALL">Semua (In & Out)</option>
                                 <option value="IN">Pemasukkan (In) Saja</option>
                                 <option value="OUT">Pengeluaran (Out) Saja</option>
                             </select>
 
-                            <!-- Sort By Dropdown -->
                             <select id="monitoring-sort" onchange="resetLogPageAndRender()" class="px-3.5 py-2.5 rounded-2xl bg-pastel-cream dark:bg-slate-800 border border-pastel-grey dark:border-pastel-slateBorder text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-pastel-blue">
                                 <option value="date_desc">Sort: Tanggal Terbaru</option>
                                 <option value="date_asc">Sort: Tanggal Terlama</option>
@@ -908,12 +837,8 @@
                         </div>
                     </div>
 
-                    <!-- Mobile/Tablet Card List for Logs -->
-                    <div id="monitoring-logs-cards" class="md:hidden divide-y divide-pastel-grey/60 dark:divide-pastel-slateBorder">
-                        <!-- Populated by JS -->
-                    </div>
+                    <div id="monitoring-logs-cards" class="md:hidden divide-y divide-pastel-grey/60 dark:divide-pastel-slateBorder"></div>
 
-                    <!-- Desktop Table for Logs -->
                     <div class="hidden md:block overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
@@ -929,13 +854,10 @@
                                     <th id="monitoring-admin-col-header" class="hidden py-3.5 px-5 font-bold text-right">Aksi</th>
                                 </tr>
                             </thead>
-                            <tbody id="monitoring-logs-tbody" class="divide-y divide-pastel-grey/60 dark:divide-pastel-slateBorder text-sm">
-                                <!-- Populated by JS -->
-                            </tbody>
+                            <tbody id="monitoring-logs-tbody" class="divide-y divide-pastel-grey/60 dark:divide-pastel-slateBorder text-sm"></tbody>
                         </table>
                     </div>
 
-                    <!-- Pagination Controls (Log Transaksi In & Out) -->
                     <div id="monitoring-pagination-bar" class="px-5 py-3.5 bg-pastel-creamDark/40 dark:bg-slate-800/50 border-t border-pastel-grey dark:border-pastel-slateBorder flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
                         <div class="flex items-center gap-3 flex-wrap justify-center sm:justify-start">
                             <span id="monitoring-page-info" class="font-medium text-slate-600 dark:text-slate-300">Menampilkan 0–0 dari 0 data</span>
@@ -959,9 +881,7 @@
                 </div>
             </section>
 
-            <!-- ================================================================= -->
-            <!-- TAB 2: DELIVERY ITEM (Petugas & Admin)                            -->
-            <!-- ================================================================= -->
+            <!-- TAB 2: DELIVERY ITEM -->
             <section id="tab-delivery" class="tab-content hidden space-y-6 fade-in">
                 <div class="bg-white dark:bg-pastel-slateCard rounded-3xl border border-pastel-grey dark:border-pastel-slateBorder shadow-card overflow-hidden">
                     <div class="p-5 border-b border-pastel-grey dark:border-pastel-slateBorder flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -977,12 +897,8 @@
                         </span>
                     </div>
 
-                    <!-- Mobile/Tablet Cards -->
-                    <div id="delivery-cards" class="md:hidden divide-y divide-pastel-grey/60 dark:divide-pastel-slateBorder">
-                        <!-- Populated by JS -->
-                    </div>
+                    <div id="delivery-cards" class="md:hidden divide-y divide-pastel-grey/60 dark:divide-pastel-slateBorder"></div>
 
-                    <!-- Desktop Table -->
                     <div class="hidden md:block overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
@@ -996,20 +912,15 @@
                                     <th class="py-3.5 px-5 font-bold text-right">Aksi / Bukti</th>
                                 </tr>
                             </thead>
-                            <tbody id="delivery-tbody" class="divide-y divide-pastel-grey/60 dark:divide-pastel-slateBorder text-sm">
-                                <!-- Populated by JS -->
-                            </tbody>
+                            <tbody id="delivery-tbody" class="divide-y divide-pastel-grey/60 dark:divide-pastel-slateBorder text-sm"></tbody>
                         </table>
                     </div>
                 </div>
             </section>
 
-            <!-- ================================================================= -->
-            <!-- TAB 3: REQUEST ATK (User & Admin)                                 -->
-            <!-- ================================================================= -->
+            <!-- TAB 3: REQUEST ATK -->
             <section id="tab-request" class="tab-content hidden space-y-6 fade-in">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    <!-- Form Pengajuan Request -->
                     <div class="lg:col-span-5 bg-white dark:bg-pastel-slateCard rounded-3xl border border-pastel-grey dark:border-pastel-slateBorder shadow-card p-5 sm:p-6 h-fit">
                         <div class="flex items-center gap-3 mb-5">
                             <div class="w-11 h-11 rounded-2xl bg-pastel-blueLight dark:bg-pastel-darkBlue text-pastel-darkBlue dark:text-pastel-blueLight flex items-center justify-center shrink-0">
@@ -1029,9 +940,7 @@
 
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Pilih Item ATK</label>
-                                <select id="req-item-select" onchange="updateRequestStockHint()" required class="w-full px-4 py-3 rounded-2xl bg-pastel-cream dark:bg-slate-800 border border-pastel-grey dark:border-pastel-slateBorder text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-pastel-blue">
-                                    <!-- Populated by JS -->
-                                </select>
+                                <select id="req-item-select" onchange="updateRequestStockHint()" required class="w-full px-4 py-3 rounded-2xl bg-pastel-cream dark:bg-slate-800 border border-pastel-grey dark:border-pastel-slateBorder text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-pastel-blue"></select>
                                 <p id="req-stock-hint" class="text-xs text-pastel-darkBlue dark:text-pastel-blue mt-1.5 font-semibold">Sisa stok tersedia: -</p>
                             </div>
 
@@ -1057,19 +966,14 @@
                         </form>
                     </div>
 
-                    <!-- Riwayat Permintaan User -->
                     <div class="lg:col-span-7 bg-white dark:bg-pastel-slateCard rounded-3xl border border-pastel-grey dark:border-pastel-slateBorder shadow-card overflow-hidden">
                         <div class="p-5 border-b border-pastel-grey dark:border-pastel-slateBorder">
                             <h3 class="font-bold text-base text-slate-800 dark:text-white">Riwayat & Status Permintaan ATK</h3>
                             <p class="text-xs text-slate-500 dark:text-slate-400">Pantau status pengiriman barang Anda atau kirim ulang alert WhatsApp</p>
                         </div>
 
-                        <!-- Mobile/Tablet Cards -->
-                        <div id="user-requests-cards" class="md:hidden divide-y divide-pastel-grey/60 dark:divide-pastel-slateBorder">
-                            <!-- Populated by JS -->
-                        </div>
+                        <div id="user-requests-cards" class="md:hidden divide-y divide-pastel-grey/60 dark:divide-pastel-slateBorder"></div>
 
-                        <!-- Desktop Table -->
                         <div class="hidden md:block overflow-x-auto">
                             <table class="w-full text-left border-collapse">
                                 <thead>
@@ -1081,20 +985,15 @@
                                         <th class="py-3.5 px-5 font-bold text-right">Notifikasi WA</th>
                                     </tr>
                                 </thead>
-                                <tbody id="user-requests-tbody" class="divide-y divide-pastel-grey/60 dark:divide-pastel-slateBorder text-sm">
-                                    <!-- Populated by JS -->
-                                </tbody>
+                                <tbody id="user-requests-tbody" class="divide-y divide-pastel-grey/60 dark:divide-pastel-slateBorder text-sm"></tbody>
                             </table>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- ================================================================= -->
-            <!-- TAB 4: MASTER ITEM & STOK MASUK / IN (Khusus Admin)               -->
-            <!-- ================================================================= -->
+            <!-- TAB 4: MASTER ITEM & STOK MASUK / IN -->
             <section id="tab-master" class="tab-content hidden space-y-6 fade-in">
-                <!-- Panel Kelola Kategori ATK (Tambah, Edit & Hapus) -->
                 <div class="bg-white dark:bg-pastel-slateCard rounded-3xl border border-pastel-grey dark:border-pastel-slateBorder shadow-card p-5 sm:p-6">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                         <div class="flex items-center gap-3">
@@ -1113,13 +1012,10 @@
                             </button>
                         </form>
                     </div>
-                    <div id="category-tags-list" class="flex flex-wrap gap-2">
-                        <!-- Populated dynamically -->
-                    </div>
+                    <div id="category-tags-list" class="flex flex-wrap gap-2"></div>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <!-- Form Tambah Jenis Item Baru -->
                     <div class="bg-white dark:bg-pastel-slateCard rounded-3xl border border-pastel-grey dark:border-pastel-slateBorder shadow-card p-5 sm:p-6">
                         <div class="flex items-center gap-3 mb-5">
                             <div class="w-11 h-11 rounded-2xl bg-pastel-blueLight dark:bg-pastel-darkBlue text-pastel-darkBlue dark:text-pastel-blueLight flex items-center justify-center shrink-0">
@@ -1142,9 +1038,7 @@
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Kategori</label>
-                                    <select id="item-category" class="w-full px-4 py-2.5 rounded-2xl bg-pastel-cream dark:bg-slate-800 border border-pastel-grey dark:border-pastel-slateBorder text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-pastel-blue">
-                                        <!-- Populated dynamically -->
-                                    </select>
+                                    <select id="item-category" class="w-full px-4 py-2.5 rounded-2xl bg-pastel-cream dark:bg-slate-800 border border-pastel-grey dark:border-pastel-slateBorder text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-pastel-blue"></select>
                                 </div>
                             </div>
 
@@ -1180,7 +1074,6 @@
                         </form>
                     </div>
 
-                    <!-- Form Input Jumlah Stok Masuk (In) -->
                     <div class="bg-white dark:bg-pastel-slateCard rounded-3xl border border-pastel-grey dark:border-pastel-slateBorder shadow-card p-5 sm:p-6">
                         <div class="flex items-center gap-3 mb-5">
                             <div class="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -1195,9 +1088,7 @@
                         <form id="form-stock-in" onsubmit="handleStockIn(event)" class="space-y-4">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Pilih Item ATK</label>
-                                <select id="in-item-select" required class="w-full px-4 py-2.5 rounded-2xl bg-pastel-cream dark:bg-slate-800 border border-pastel-grey dark:border-pastel-slateBorder text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-pastel-blue">
-                                    <!-- Populated by JS -->
-                                </select>
+                                <select id="in-item-select" required class="w-full px-4 py-2.5 rounded-2xl bg-pastel-cream dark:bg-slate-800 border border-pastel-grey dark:border-pastel-slateBorder text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-pastel-blue"></select>
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1223,17 +1114,14 @@
                     </div>
                 </div>
 
-                <!-- Daftar Master Item -->
                 <div class="bg-white dark:bg-pastel-slateCard rounded-3xl border border-pastel-grey dark:border-pastel-slateBorder shadow-card overflow-hidden">
                     <div class="p-5 border-b border-pastel-grey dark:border-pastel-slateBorder flex items-center justify-between">
                         <h3 class="font-bold text-base text-slate-800 dark:text-white">Daftar Master Item ATK</h3>
                         <span id="master-item-count" class="text-xs font-bold px-3 py-1 rounded-full bg-pastel-creamDark dark:bg-slate-800 text-slate-600 dark:text-slate-300">0 Item</span>
                     </div>
 
-                    <!-- Mobile Cards -->
                     <div id="master-items-cards" class="md:hidden divide-y divide-pastel-grey/60 dark:divide-pastel-slateBorder"></div>
 
-                    <!-- Desktop Table -->
                     <div class="hidden md:block overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
@@ -1247,17 +1135,13 @@
                                     <th class="py-3.5 px-5 font-bold text-right">Aksi</th>
                                 </tr>
                             </thead>
-                            <tbody id="master-items-tbody" class="divide-y divide-pastel-grey/60 dark:divide-pastel-slateBorder text-sm">
-                                <!-- Populated by JS -->
-                            </tbody>
+                            <tbody id="master-items-tbody" class="divide-y divide-pastel-grey/60 dark:divide-pastel-slateBorder text-sm"></tbody>
                         </table>
                     </div>
                 </div>
             </section>
 
-            <!-- ================================================================= -->
-            <!-- TAB 5: ACCESS GRANTED & MANAJEMEN USER (Khusus Admin)             -->
-            <!-- ================================================================= -->
+            <!-- TAB 5: ACCESS GRANTED & MANAJEMEN USER -->
             <section id="tab-users" class="tab-content hidden space-y-6 fade-in">
                 <div class="bg-white dark:bg-pastel-slateCard rounded-3xl border border-pastel-grey dark:border-pastel-slateBorder shadow-card overflow-hidden">
                     <div class="p-5 border-b border-pastel-grey dark:border-pastel-slateBorder flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -1273,7 +1157,6 @@
                         </button>
                     </div>
 
-                    <!-- Matriks Hak Akses -->
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3 p-5 bg-pastel-cream/70 dark:bg-slate-800/40 border-b border-pastel-grey dark:border-pastel-slateBorder text-xs">
                         <div class="p-3.5 rounded-2xl bg-white dark:bg-pastel-slateCard border border-pastel-grey dark:border-pastel-slateBorder">
                             <span class="font-extrabold text-pastel-darkBlue dark:text-pastel-blueLight block mb-1">1. ADMIN (Full Access)</span>
@@ -1289,7 +1172,6 @@
                         </div>
                     </div>
 
-                    <!-- Form Tambah User Baru -->
                     <form onsubmit="handleAddUser(event)" class="p-5 border-b border-pastel-grey dark:border-pastel-slateBorder grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end bg-pastel-creamDark/30 dark:bg-slate-800/20">
                         <div>
                             <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">Nama Lengkap</label>
@@ -1320,10 +1202,8 @@
                         </button>
                     </form>
 
-                    <!-- Mobile Cards -->
                     <div id="users-cards" class="md:hidden divide-y divide-pastel-grey/60 dark:divide-pastel-slateBorder"></div>
 
-                    <!-- Desktop Table -->
                     <div class="hidden md:block overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
@@ -1337,9 +1217,7 @@
                                     <th class="py-3.5 px-5 font-bold text-right">Aksi</th>
                                 </tr>
                             </thead>
-                            <tbody id="users-tbody" class="divide-y divide-pastel-grey/60 dark:divide-pastel-slateBorder text-sm">
-                                <!-- Populated by JS -->
-                            </tbody>
+                            <tbody id="users-tbody" class="divide-y divide-pastel-grey/60 dark:divide-pastel-slateBorder text-sm"></tbody>
                         </table>
                     </div>
                 </div>
@@ -1348,336 +1226,73 @@
         </main>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- MOBILE & TABLET BOTTOM NAVIGATION BAR (Visible below lg breakpoint)    -->
-    <!-- ===================================================================== -->
-    <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-pastel-slateCard/95 backdrop-blur-md border-t border-pastel-grey dark:border-pastel-slateBorder px-2 py-1.5 flex items-center justify-around shadow-lg">
-        <!-- Populated dynamically based on role -->
-    </nav>
+    <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-pastel-slateCard/95 backdrop-blur-md border-t border-pastel-grey dark:border-pastel-slateBorder px-2 py-1.5 flex items-center justify-around shadow-lg"></nav>
 
-    </div><!-- END OF AUTHENTICATED APP SHELL -->
+    </div>
 
     <script>
         // =========================================================================
-        // 1. GOOGLE APPS SCRIPT (GAS) ADAPTER & BACKEND CODE GENERATOR
+        // 1. KONFIGURASI URL WEB APP GOOGLE APPS SCRIPT (/exec)
         // =========================================================================
-        const IS_GAS_ENV = (typeof google !== 'undefined' && google.script && google.script.run);
+        // TEMPEL URL WEB APP (/exec) GOOGLE APPS SCRIPT ANDA DI BARIS BAWAH INI:
+        const GAS_API_URL = 'https://script.google.com/a/macros/nusantara.technology/s/AKfycbwh9CshnKWY5SyTROqobyLu__P06VcPtn3BXw6uRdoyC7HoHuLqd0ESiaWVSJnwwE6vwQ/exec';
+
+        const IS_NATIVE_GAS = (typeof google !== 'undefined' && google.script && google.script.run);
+        const IS_API_CONFIGURED = (GAS_API_URL && !GAS_API_URL.includes('GANTI_DENGAN_ID'));
+        const IS_GAS_ENV = IS_NATIVE_GAS || IS_API_CONFIGURED;
         const STORAGE_KEY = 'atk_flow_pro_gas_v3';
 
-        const GAS_BACKEND_CODE = `/**
- * ============================================================================
- * BACKEND GOOGLE APPS SCRIPT (Code.gs) - SISTEM MANAJEMEN IN, OUT & STOCK ATK
- * ============================================================================
- * Cara Pemasangan:
- * 1. Buka Google Spreadsheet Anda -> Menu Ekstensi -> Apps Script.
- * 2. Tempel seluruh kode ini ke dalam file Code.gs.
- * 3. Buat file HTML baru bernama "Index" (Index.html), lalu tempel kode tampilan HTML.
- * 4. Klik Terapkan (Deploy) -> Deployment Baru -> Jenis: Aplikasi Web.
- *    - Jalankan sebagai: Saya (Me)
- *    - Yang memiliki akses: Siapa saja (Anyone) atau sesuai organisasi Anda.
- * 5. Saat pertama kali dibuka, sistem otomatis membuat 4 sheet database:
- *    - Master_ATK
- *    - Transaksi_Log
- *    - Request_ATK
- *    - User_Access
- */
+        async function callGasApi(action, payload = {}) {
+            if (IS_NATIVE_GAS) {
+                return new Promise((resolve, reject) => {
+                    const runner = google.script.run
+                        .withSuccessHandler(resolve)
+                        .withFailureHandler(reject);
 
-function doGet(e) {
-  initSheetsIfNeeded();
-  return HtmlService.createHtmlOutputFromFile('Index')
-    .setTitle('ATK Flow Pro - Sistem In, Out & Stock ATK')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1.0');
-}
+                    switch (action) {
+                        case 'getInitialData': runner.getInitialData(); break;
+                        case 'saveCategoriesGAS': runner.saveCategoriesGAS(payload.categories, payload.oldName, payload.newName); break;
+                        case 'addNewItemGAS': runner.addNewItemGAS(payload.item, payload.picName); break;
+                        case 'editMasterItemGAS': runner.editMasterItemGAS(payload.itemObj); break;
+                        case 'deleteMasterItemGAS': runner.deleteMasterItemGAS(payload.itemId); break;
+                        case 'deleteTransactionGAS': runner.deleteTransactionGAS(payload.txId); break;
+                        case 'addStockInGAS': runner.addStockInGAS(payload.payload); break;
+                        case 'addUserGAS': runner.addUserGAS(payload.user); break;
+                        case 'submitAtkRequestGAS': runner.submitAtkRequestGAS(payload.req); break;
+                        case 'deleteAtkRequestGAS': runner.deleteAtkRequestGAS(payload.reqId); break;
+                        case 'processDeliveryGAS': runner.processDeliveryGAS(payload.reqId, payload.petugasName, payload.proofBase64, payload.deliveryNote); break;
+                        case 'updateUserAccessGAS': runner.updateUserAccessGAS(payload.userId, payload.role, payload.granted); break;
+                        case 'editUserGAS': runner.editUserGAS(payload.userObj); break;
+                        case 'deleteUserGAS': runner.deleteUserGAS(payload.userId); break;
+                        default: reject(new Error('Unknown GAS action: ' + action));
+                    }
+                });
+            }
 
-function initSheetsIfNeeded() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  
-  // 1. Sheet Master_ATK
-  let shMaster = ss.getSheetByName('Master_ATK');
-  if (!shMaster) {
-    shMaster = ss.insertSheet('Master_ATK');
-    shMaster.appendRow(['ID', 'Kode', 'Nama_Item', 'Kategori', 'Satuan', 'Stok_Saat_Ini', 'Stok_Minimum']);
-    shMaster.appendRow(['i1', 'ATK-001', 'Kertas HVS A4 80gsm', 'Kertas & Buku', 'Rim', 35, 10]);
-    shMaster.appendRow(['i2', 'ATK-002', 'Pulpen Gel Hitam 0.5mm', 'Alat Tulis', 'Box', 18, 5]);
-    shMaster.appendRow(['i3', 'ATK-003', 'Spidol Whiteboard Hitam', 'Alat Tulis', 'Pcs', 8, 10]);
-  }
+            if (IS_API_CONFIGURED) {
+                if (action === 'getInitialData') {
+                    const res = await fetch(`${GAS_API_URL}?api=1&t=${Date.now()}`, {
+                        method: 'GET',
+                        redirect: 'follow'
+                    });
+                    const json = await res.json();
+                    if (json.status === 'error') throw new Error(json.message);
+                    return json.data;
+                }
 
-  // 2. Sheet Transaksi_Log (In & Out)
-  let shLog = ss.getSheetByName('Transaksi_Log');
-  if (!shLog) {
-    shLog = ss.insertSheet('Transaksi_Log');
-    shLog.appendRow(['ID', 'Tanggal', 'Item_ID', 'Nama_Item', 'Tipe', 'Qty_In', 'Qty_Out', 'Sisa_Stock', 'Keterangan', 'Bukti_Foto_URL']);
-    shLog.appendRow(['tx-1', '2026-12-01', 'i1', 'Kertas HVS A4 80gsm', 'IN', 35, 0, 35, 'Stok Awal Sistem', '']);
-  }
+                const res = await fetch(GAS_API_URL, {
+                    method: 'POST',
+                    redirect: 'follow',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action, payload })
+                });
+                const json = await res.json();
+                if (json.status === 'error') throw new Error(json.message);
+                return json.data;
+            }
 
-  // 3. Sheet Request_ATK
-  let shReq = ss.getSheetByName('Request_ATK');
-  if (!shReq) {
-    shReq = ss.insertSheet('Request_ATK');
-    shReq.appendRow(['ID', 'Tanggal', 'Pemohon', 'User_ID', 'Item_ID', 'Nama_Item', 'Qty', 'Catatan', 'Status', 'Delivered_By', 'Delivered_At', 'Bukti_Foto_URL', 'Catatan_Serah_Terima']);
-  }
-
-  // 4. Sheet User_Access
-  let shUser = ss.getSheetByName('User_Access');
-  if (!shUser) {
-    shUser = ss.insertSheet('User_Access');
-    shUser.appendRow(['ID', 'Nama', 'Divisi', 'Role', 'WhatsApp', 'Access_Granted']);
-    shUser.appendRow(['u1', 'Budi Santoso', 'General Affairs', 'ADMIN', '6281234567801', true]);
-    shUser.appendRow(['u2', 'Siti Aminah', 'Logistik Gudang', 'PETUGAS', '6281234567802', true]);
-    shUser.appendRow(['u3', 'Andi Pratama', 'Marketing', 'USER', '6281234567803', true]);
-  }
-}
-
-function getInitialData() {
-  initSheetsIfNeeded();
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  
-  const masterRows = ss.getSheetByName('Master_ATK').getDataRange().getValues().slice(1);
-  const items = masterRows.map(r => ({
-    id: String(r[0]), code: String(r[1]), name: String(r[2]),
-    category: String(r[3]), unit: String(r[4]), stock: Number(r[5]), minStock: Number(r[6])
-  }));
-
-  const logRows = ss.getSheetByName('Transaksi_Log').getDataRange().getValues().slice(1);
-  const transactions = logRows.map(r => ({
-    id: String(r[0]), date: formatSheetDate(r[1]), itemId: String(r[2]), itemName: String(r[3]),
-    type: String(r[4]), qtyIn: Number(r[5]), qtyOut: Number(r[6]), balanceAfter: Number(r[7]),
-    notes: String(r[8]), proofPhoto: r[9] ? String(r[9]) : null
-  }));
-
-  const reqRows = ss.getSheetByName('Request_ATK').getDataRange().getValues().slice(1);
-  const requests = reqRows.map(r => ({
-    id: String(r[0]), date: formatSheetDate(r[1]), requester: String(r[2]), userId: String(r[3]),
-    itemId: String(r[4]), itemName: String(r[5]), qty: Number(r[6]), notes: String(r[7]),
-    status: String(r[8]), deliveredBy: r[9] ? String(r[9]) : null, deliveredAt: r[10] ? formatSheetDate(r[10]) : null,
-    proofPhoto: r[11] ? String(r[11]) : null, deliveryNote: r[12] ? String(r[12]) : ''
-  }));
-
-  const userRows = ss.getSheetByName('User_Access').getDataRange().getValues().slice(1);
-  const users = userRows.map(r => ({
-    id: String(r[0]), name: String(r[1]), dept: String(r[2]),
-    role: String(r[3]), wa: String(r[4]), granted: Boolean(r[5])
-  }));
-
-  return { items, transactions, requests, users };
-}
-
-function addNewItemGAS(item, picName) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  ss.getSheetByName('Master_ATK').appendRow([item.id, item.code, item.name, item.category, item.unit, item.stock, item.minStock]);
-  if (item.stock > 0) {
-    const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
-    ss.getSheetByName('Transaksi_Log').appendRow(['tx-' + Date.now(), today, item.id, item.name, 'IN', item.stock, 0, item.stock, 'Stok awal item baru (' + picName + ')', '']);
-  }
-  return getInitialData();
-}
-
-function editMasterItemGAS(itemObj) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const shMaster = ss.getSheetByName('Master_ATK');
-  const data = shMaster.getDataRange().getValues();
-  for (let i = 1; i < data.length; i++) {
-    if (String(data[i][0]) === String(itemObj.id)) {
-      shMaster.getRange(i + 1, 2).setValue(itemObj.code);
-      shMaster.getRange(i + 1, 3).setValue(itemObj.name);
-      shMaster.getRange(i + 1, 4).setValue(itemObj.category);
-      shMaster.getRange(i + 1, 5).setValue(itemObj.unit);
-      shMaster.getRange(i + 1, 6).setValue(Number(itemObj.stock));
-      shMaster.getRange(i + 1, 7).setValue(Number(itemObj.minStock));
-      break;
-    }
-  }
-  return getInitialData();
-}
-
-function deleteMasterItemGAS(itemId) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const shMaster = ss.getSheetByName('Master_ATK');
-  const data = shMaster.getDataRange().getValues();
-  for (let i = 1; i < data.length; i++) {
-    if (String(data[i][0]) === String(itemId)) {
-      shMaster.deleteRow(i + 1);
-      break;
-    }
-  }
-  return getInitialData();
-}
-
-function deleteTransactionGAS(txId) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const shLog = ss.getSheetByName('Transaksi_Log');
-  const shMaster = ss.getSheetByName('Master_ATK');
-  const logData = shLog.getDataRange().getValues();
-  const masterData = shMaster.getDataRange().getValues();
-  for (let i = 1; i < logData.length; i++) {
-    if (String(logData[i][0]) === String(txId)) {
-      const itemId = String(logData[i][2]);
-      const type = String(logData[i][4]);
-      const qtyIn = Number(logData[i][5]) || 0;
-      const qtyOut = Number(logData[i][6]) || 0;
-      for (let m = 1; m < masterData.length; m++) {
-        if (String(masterData[m][0]) === itemId) {
-          const cur = Number(masterData[m][5]) || 0;
-          const adj = type === 'IN' ? Math.max(0, cur - qtyIn) : cur + qtyOut;
-          shMaster.getRange(m + 1, 6).setValue(adj);
-          break;
+            return null;
         }
-      }
-      shLog.deleteRow(i + 1);
-      break;
-    }
-  }
-  return getInitialData();
-}
-
-function addStockInGAS(payload) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const shMaster = ss.getSheetByName('Master_ATK');
-  const data = shMaster.getDataRange().getValues();
-  let newStock = 0;
-  let itemName = '';
-
-  for (let i = 1; i < data.length; i++) {
-    if (String(data[i][0]) === String(payload.itemId)) {
-      itemName = String(data[i][2]);
-      newStock = Number(data[i][5]) + Number(payload.qty);
-      shMaster.getRange(i + 1, 6).setValue(newStock);
-      break;
-    }
-  }
-  ss.getSheetByName('Transaksi_Log').appendRow([
-    'tx-' + Date.now(), payload.date, payload.itemId, itemName, 'IN', payload.qty, 0, newStock, payload.notes, ''
-  ]);
-  return getInitialData();
-}
-
-function submitAtkRequestGAS(req) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  ss.getSheetByName('Request_ATK').appendRow([
-    req.id, req.date, req.requester, req.userId, req.itemId, req.itemName, req.qty, req.notes, 'PENDING', '', '', '', ''
-  ]);
-  return getInitialData();
-}
-
-function deleteAtkRequestGAS(reqId) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const shReq = ss.getSheetByName('Request_ATK');
-  const shMaster = ss.getSheetByName('Master_ATK');
-  const reqData = shReq.getDataRange().getValues();
-  const masterData = shMaster.getDataRange().getValues();
-
-  for (let i = 1; i < reqData.length; i++) {
-    if (String(reqData[i][0]) === String(reqId)) {
-      const itemId = String(reqData[i][4]);
-      const qty = Number(reqData[i][6]) || 0;
-      const status = String(reqData[i][8]);
-
-      if (status === 'DELIVERED') {
-        for (let m = 1; m < masterData.length; m++) {
-          if (String(masterData[m][0]) === itemId) {
-            const curStock = Number(masterData[m][5]) || 0;
-            shMaster.getRange(m + 1, 6).setValue(curStock + qty);
-            break;
-          }
-        }
-      }
-      shReq.deleteRow(i + 1);
-      break;
-    }
-  }
-  return getInitialData();
-}
-
-function saveProofImageToDrive(base64Data, fileName) {
-  if (!base64Data || base64Data.indexOf('base64,') === -1) return '';
-  const folderName = 'Bukti_Penyerahan_ATK';
-  const folders = DriveApp.getFoldersByName(folderName);
-  const folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(folderName);
-
-  const splitData = base64Data.split('base64,');
-  const contentType = splitData[0].replace('data:', '').replace(';', '') || 'image/jpeg';
-  const decoded = Utilities.base64Decode(splitData[1]);
-  const blob = Utilities.newBlob(decoded, contentType, fileName);
-  const file = folder.createFile(blob);
-  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-  return 'https://drive.google.com/uc?export=view&id=' + file.getId();
-}
-
-function processDeliveryGAS(reqId, petugasName, proofBase64, deliveryNote) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const shReq = ss.getSheetByName('Request_ATK');
-  const shMaster = ss.getSheetByName('Master_ATK');
-  const reqData = shReq.getDataRange().getValues();
-  const masterData = shMaster.getDataRange().getValues();
-  const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
-
-  for (let r = 1; r < reqData.length; r++) {
-    if (String(reqData[r][0]) === String(reqId) && String(reqData[r][8]) === 'PENDING') {
-      const itemId = String(reqData[r][4]);
-      const itemName = String(reqData[r][5]);
-      const qty = Number(reqData[r][6]);
-      const requester = String(reqData[r][2]);
-
-      for (let m = 1; m < masterData.length; m++) {
-        if (String(masterData[m][0]) === itemId) {
-          const currentStock = Number(masterData[m][5]);
-          if (currentStock < qty) throw new Error('Stok tidak mencukupi!');
-          const updatedStock = currentStock - qty;
-
-          // Simpan foto bukti ke Google Drive
-          const photoUrl = saveProofImageToDrive(proofBase64, 'Bukti_' + reqId.toUpperCase() + '_' + Date.now() + '.jpg');
-          const finalNote = deliveryNote || ('Diterima oleh ' + requester);
-
-          shMaster.getRange(m + 1, 6).setValue(updatedStock);
-          shReq.getRange(r + 1, 9).setValue('DELIVERED');
-          shReq.getRange(r + 1, 10).setValue(petugasName);
-          shReq.getRange(r + 1, 11).setValue(today);
-          shReq.getRange(r + 1, 12).setValue(photoUrl);
-          shReq.getRange(r + 1, 13).setValue(finalNote);
-
-          ss.getSheetByName('Transaksi_Log').appendRow([
-            'tx-' + Date.now(), today, itemId, itemName, 'OUT', 0, qty, updatedStock,
-            'Delivery #' + reqId.toUpperCase() + ' ke ' + requester + ' (' + finalNote + ' | Petugas: ' + petugasName + ')',
-            photoUrl
-          ]);
-          break;
-        }
-      }
-      break;
-    }
-  }
-  return getInitialData();
-}
-
-function updateUserAccessGAS(userId, role, granted) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const shUser = ss.getSheetByName('User_Access');
-  const data = shUser.getDataRange().getValues();
-  for (let i = 1; i < data.length; i++) {
-    if (String(data[i][0]) === String(userId)) {
-      shUser.getRange(i + 1, 4).setValue(role);
-      shUser.getRange(i + 1, 6).setValue(granted);
-      break;
-    }
-  }
-  return getInitialData();
-}
-
-function addUserGAS(user) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const isGranted = (user.granted === undefined) ? true : Boolean(user.granted);
-  ss.getSheetByName('User_Access').appendRow([user.id, user.name, user.dept, user.role, user.wa, isGranted, user.pin || '1234']);
-  return getInitialData();
-}
-
-function formatSheetDate(val) {
-  if (!val) return '';
-  if (val instanceof Date) {
-    return Utilities.formatDate(val, Session.getScriptTimeZone(), 'yyyy-MM-dd');
-  }
-  return String(val);
-}`;
 
         // =========================================================================
         // 2. INITIAL STATE, LOCAL STORAGE & DATA BOOTSTRAPPING
@@ -1734,7 +1349,6 @@ function formatSheetDate(val) {
                     }
                 }
             } catch (e) {
-                console.warn('localStorage dibatasi oleh iframe sandbox, menggunakan memori sesi:', e);
                 appState = getDefaultState();
             }
         }
@@ -1742,9 +1356,7 @@ function formatSheetDate(val) {
         function saveLocalState() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-            } catch (e) {
-                console.warn('Gagal menyimpan ke localStorage:', e);
-            }
+            } catch (e) {}
         }
 
         function setSyncLoading(show, text = 'Menyinkronkan ke Google Spreadsheet...') {
@@ -1776,8 +1388,8 @@ function formatSheetDate(val) {
 
         function bootstrapData() {
             if (!IS_GAS_ENV) return;
-            google.script.run
-                .withSuccessHandler((data) => {
+            callGasApi('getInitialData')
+                .then((data) => {
                     if (data) {
                         if (Array.isArray(data.items) && data.items.length > 0) appState.items = data.items;
                         if (Array.isArray(data.transactions)) appState.transactions = data.transactions;
@@ -1788,14 +1400,13 @@ function formatSheetDate(val) {
                         renderAll();
                     }
                 })
-                .withFailureHandler((err) => {
+                .catch((err) => {
                     console.warn('Gagal sinkronisasi awal dari Spreadsheet:', err);
-                })
-                .getInitialData();
+                });
         }
 
         // =========================================================================
-        // 3. THEME, SIDEBAR & AUTHENTICATION (LOGIN, LOGOUT, REGISTER)
+        // 3. THEME, SIDEBAR & AUTHENTICATION
         // =========================================================================
         function initTheme() {
             const saved = localStorage.getItem('atk_theme');
@@ -1959,7 +1570,7 @@ function formatSheetDate(val) {
             renderLoginScreen();
 
             if (IS_GAS_ENV) {
-                google.script.run.addUserGAS(newUser);
+                callGasApi('addUserGAS', { user: newUser });
             }
 
             const admins = appState.users.filter(u => u.role === 'ADMIN');
@@ -2033,7 +1644,6 @@ function formatSheetDate(val) {
             appShell?.classList.add('flex');
             applySidebarState();
 
-            // Header User Info
             const nameEl = document.getElementById('logged-user-name');
             const deptEl = document.getElementById('logged-user-dept');
             const roleEl = document.getElementById('active-role-badge');
@@ -2041,7 +1651,6 @@ function formatSheetDate(val) {
             if (deptEl) deptEl.textContent = activeUser.dept;
             if (roleEl) roleEl.textContent = activeUser.role;
 
-            // Check Access Granted
             const deniedView = document.getElementById('access-denied-view');
             if (!activeUser.granted) {
                 document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
@@ -2053,7 +1662,6 @@ function formatSheetDate(val) {
                 deniedView?.classList.add('hidden');
             }
 
-            // Allowed Tabs for Current Role
             const allowedTabs = NAV_ITEMS.filter(item => item.roles.includes(activeUser.role));
             if (!allowedTabs.some(t => t.id === appState.activeTab)) {
                 appState.activeTab = allowedTabs[0]?.id || 'monitoring';
@@ -2061,7 +1669,6 @@ function formatSheetDate(val) {
 
             const pendingCount = appState.requests.filter(r => r.status === 'PENDING').length;
 
-            // Render Desktop Sidebar Nav
             const desktopNav = document.getElementById('desktop-nav-list');
             if (desktopNav) {
                 desktopNav.innerHTML = allowedTabs.map(item => {
@@ -2079,7 +1686,6 @@ function formatSheetDate(val) {
                 }).join('');
             }
 
-            // Render Mobile Bottom Nav
             const mobileNav = document.getElementById('mobile-bottom-nav');
             if (mobileNav) {
                 mobileNav.innerHTML = allowedTabs.map(item => {
@@ -2094,7 +1700,6 @@ function formatSheetDate(val) {
                 }).join('');
             }
 
-            // Update Header Title & Subtitle
             const currentNav = allowedTabs.find(t => t.id === appState.activeTab);
             if (currentNav) {
                 const hTitle = document.getElementById('header-page-title');
@@ -2103,11 +1708,9 @@ function formatSheetDate(val) {
                 if (hSub) hSub.textContent = currentNav.sub;
             }
 
-            // Show Active Tab Section
             document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
             document.getElementById(`tab-${appState.activeTab}`)?.classList.remove('hidden');
 
-            // Pending Alert Banner (Admin & Petugas)
             const alertBanner = document.getElementById('pending-alert-banner');
             if (alertBanner) {
                 if ((activeUser.role === 'ADMIN' || activeUser.role === 'PETUGAS') && pendingCount > 0) {
@@ -2136,7 +1739,7 @@ function formatSheetDate(val) {
         }
 
         // =========================================================================
-        // 5. MONITORING TAB (Sisa Stock, Pemasukkan, Pengeluaran + Search & Sort)
+        // 5. MONITORING TAB
         // =========================================================================
         let logCurrentPage = 1;
         let logPageSize = 25;
@@ -2184,7 +1787,6 @@ function formatSheetDate(val) {
             if (elIn) elIn.textContent = totalIn.toLocaleString('id-ID');
             if (elOut) elOut.textContent = totalOut.toLocaleString('id-ID');
 
-            // Rekap Per Item
             const sumTbody = document.getElementById('stock-summary-tbody');
             const sumCards = document.getElementById('stock-summary-cards');
             if (sumTbody && sumCards) {
@@ -2234,7 +1836,6 @@ function formatSheetDate(val) {
                 `).join('');
             }
 
-            // Log Transaksi dengan Search, Filter Tanggal, Filter Tipe, Sort & Pagination
             const searchQ = (document.getElementById('monitoring-search')?.value || '').toLowerCase().trim();
             const dateFilter = (document.getElementById('monitoring-date-filter')?.value || '').trim();
             const dateClearBtn = document.getElementById('monitoring-date-clear');
@@ -2258,7 +1859,6 @@ function formatSheetDate(val) {
                 return 0;
             });
 
-            // Hitung Pagination
             const totalRecords = filtered.length;
             const totalPages = Math.max(1, Math.ceil(totalRecords / logPageSize));
             if (logCurrentPage > totalPages) logCurrentPage = totalPages;
@@ -2267,7 +1867,6 @@ function formatSheetDate(val) {
             const endIdx = Math.min(startIdx + logPageSize, totalRecords);
             const paginatedLogs = filtered.slice(startIdx, endIdx);
 
-            // Update UI Pagination Bar
             const pageInfoEl = document.getElementById('monitoring-page-info');
             const pageIndEl = document.getElementById('monitoring-page-indicator');
             const prevBtn = document.getElementById('monitoring-prev-btn');
@@ -2349,7 +1948,6 @@ function formatSheetDate(val) {
             const tx = appState.transactions.find(t => t.id === txId);
             if (!tx) return;
 
-            // Kembalikan dampak stok pada item terkait
             const item = appState.items.find(i => i.id === tx.itemId);
             if (item) {
                 if (tx.type === 'IN') {
@@ -2365,8 +1963,8 @@ function formatSheetDate(val) {
 
             if (IS_GAS_ENV) {
                 setSyncLoading(true, 'Menghapus transaksi & menyinkronkan stok ke Google Spreadsheet...');
-                google.script.run
-                    .withSuccessHandler((data) => {
+                callGasApi('deleteTransactionGAS', { txId })
+                    .then((data) => {
                         setSyncLoading(false);
                         if (data) {
                             if (Array.isArray(data.items)) appState.items = data.items;
@@ -2376,18 +1974,17 @@ function formatSheetDate(val) {
                         }
                         showToast('Transaksi Dihapus', `Log "${tx.itemName}" dihapus & stok telah disesuaikan.`, 'info');
                     })
-                    .withFailureHandler((err) => {
+                    .catch((err) => {
                         setSyncLoading(false);
                         showToast('Gagal Sync Spreadsheet', err.message || 'Terjadi kesalahan saat menghapus transaksi.', 'error');
-                    })
-                    .deleteTransactionGAS(txId);
+                    });
             } else {
                 showToast('Transaksi Dihapus', `Log "${tx.itemName}" berhasil dihapus & stok disesuaikan.`, 'info');
             }
         }
 
         // =========================================================================
-        // 6. DELIVERY ITEM & UPLOAD BUKTI FOTO PENYERAHAN (PETUGAS & ADMIN)
+        // 6. DELIVERY ITEM & UPLOAD BUKTI FOTO PENYERAHAN
         // =========================================================================
         function renderDeliveryTab() {
             const activeUser = getActiveUser();
@@ -2492,7 +2089,6 @@ function formatSheetDate(val) {
             const req = appState.requests.find(r => r.id === reqId);
             if (!req) return;
 
-            // Jika status sudah DELIVERED, kembalikan stok item yang sebelumnya terpotong
             if (req.status === 'DELIVERED') {
                 const item = appState.items.find(i => i.id === req.itemId);
                 if (item) {
@@ -2506,8 +2102,8 @@ function formatSheetDate(val) {
 
             if (IS_GAS_ENV) {
                 setSyncLoading(true, 'Menghapus antrean permintaan dari Google Spreadsheet...');
-                google.script.run
-                    .withSuccessHandler((data) => {
+                callGasApi('deleteAtkRequestGAS', { reqId })
+                    .then((data) => {
                         setSyncLoading(false);
                         if (data) {
                             if (Array.isArray(data.items)) appState.items = data.items;
@@ -2517,11 +2113,10 @@ function formatSheetDate(val) {
                         }
                         showToast('Permintaan Dihapus', `Request #${req.id.toUpperCase()} (${req.itemName}) berhasil dihapus.`, 'info');
                     })
-                    .withFailureHandler((err) => {
+                    .catch((err) => {
                         setSyncLoading(false);
                         showToast('Gagal Sync Spreadsheet', err.message || 'Terjadi kesalahan saat menghapus permintaan.', 'error');
-                    })
-                    .deleteAtkRequestGAS(reqId);
+                    });
             } else {
                 showToast('Permintaan Dihapus', `Request #${req.id.toUpperCase()} (${req.itemName}) berhasil dihapus.`, 'info');
             }
@@ -2632,8 +2227,13 @@ function formatSheetDate(val) {
 
             if (IS_GAS_ENV) {
                 setSyncLoading(true, 'Mengunggah bukti foto ke Google Drive & memotong stok...');
-                google.script.run
-                    .withSuccessHandler((data) => {
+                callGasApi('processDeliveryGAS', {
+                    reqId: req.id,
+                    petugasName: petugas ? petugas.name : 'Petugas',
+                    proofBase64: currentCompressedProofBase64,
+                    deliveryNote
+                })
+                    .then((data) => {
                         setSyncLoading(false);
                         if (data) {
                             appState.items = data.items || appState.items;
@@ -2644,11 +2244,10 @@ function formatSheetDate(val) {
                         }
                         showToast('Delivery Berhasil', `Stok ${item.name} berkurang ${req.qty} ${item.unit} & bukti tersimpan.`, 'success');
                     })
-                    .withFailureHandler((err) => {
+                    .catch((err) => {
                         setSyncLoading(false);
                         showToast('Gagal Sync Spreadsheet', err.message || 'Terjadi kesalahan saat delivery.', 'error');
-                    })
-                    .processDeliveryGAS(req.id, petugas ? petugas.name : 'Petugas', currentCompressedProofBase64, deliveryNote);
+                    });
             } else {
                 showToast('Delivery Berhasil', `Stok ${item.name} otomatis berkurang ${req.qty} ${item.unit}.`, 'success');
             }
@@ -2693,7 +2292,7 @@ function formatSheetDate(val) {
         }
 
         // =========================================================================
-        // 7. REQUEST ATK TAB (USER & ADMIN) + WHATSAPP NOTIFICATION
+        // 7. REQUEST ATK TAB + WHATSAPP NOTIFICATION
         // =========================================================================
         function renderRequestTab() {
             const activeUser = getActiveUser();
@@ -2807,7 +2406,7 @@ function formatSheetDate(val) {
             openWaModalForRequest(newReq.id);
 
             if (IS_GAS_ENV) {
-                google.script.run.submitAtkRequestGAS(newReq);
+                callGasApi('submitAtkRequestGAS', { req: newReq });
             }
         }
 
@@ -2860,7 +2459,7 @@ function formatSheetDate(val) {
         }
 
         // =========================================================================
-        // 8. MASTER ITEM, KATEGORI & STOK MASUK (IN) TAB (ADMIN)
+        // 8. MASTER ITEM, KATEGORI & STOK MASUK (IN) TAB
         // =========================================================================
         let editingCategoryOldName = null;
 
@@ -2924,7 +2523,7 @@ function formatSheetDate(val) {
             renderMasterTab();
             showToast('Kategori Ditambahkan', `Kategori "${name}" siap dipilih pada item ATK.`, 'success');
             if (IS_GAS_ENV) {
-                google.script.run.saveCategoriesGAS(appState.categories, null, null);
+                callGasApi('saveCategoriesGAS', { categories: appState.categories, oldName: null, newName: null });
             }
         }
 
@@ -2958,8 +2557,8 @@ function formatSheetDate(val) {
             saveLocalState();
             renderAll();
             showToast('Kategori Diperbarui', `Kategori diubah menjadi "${newName}".`, 'success');
-            if (IS_GAS_ENV && typeof google.script.run.saveCategoriesGAS === 'function') {
-                google.script.run.saveCategoriesGAS(appState.categories, oldName, newName);
+            if (IS_GAS_ENV) {
+                callGasApi('saveCategoriesGAS', { categories: appState.categories, oldName, newName });
             }
         }
 
@@ -2972,8 +2571,8 @@ function formatSheetDate(val) {
             saveLocalState();
             renderMasterTab();
             showToast('Kategori Dihapus', `Kategori "${catName}" telah dihapus.`, 'info');
-            if (IS_GAS_ENV && typeof google.script.run.saveCategoriesGAS === 'function') {
-                google.script.run.saveCategoriesGAS(appState.categories, null, null);
+            if (IS_GAS_ENV) {
+                callGasApi('saveCategoriesGAS', { categories: appState.categories, oldName: null, newName: null });
             }
         }
 
@@ -3102,8 +2701,8 @@ function formatSheetDate(val) {
 
             if (IS_GAS_ENV) {
                 setSyncLoading(true, 'Menyimpan perubahan item ke Google Spreadsheet...');
-                google.script.run
-                    .withSuccessHandler((data) => {
+                callGasApi('editMasterItemGAS', { itemObj: item })
+                    .then((data) => {
                         setSyncLoading(false);
                         if (data && Array.isArray(data.items)) {
                             appState.items = data.items;
@@ -3112,11 +2711,10 @@ function formatSheetDate(val) {
                         }
                         showToast('Item Diperbarui', `Data "${item.name}" tersinkron ke Spreadsheet.`, 'success');
                     })
-                    .withFailureHandler((err) => {
+                    .catch((err) => {
                         setSyncLoading(false);
                         showToast('Gagal Simpan Spreadsheet', err.message || 'Terjadi kesalahan.', 'error');
-                    })
-                    .editMasterItemGAS(item);
+                    });
             } else {
                 showToast('Item Diperbarui', `Data "${item.name}" berhasil disimpan.`, 'success');
             }
@@ -3157,7 +2755,7 @@ function formatSheetDate(val) {
             showToast('Item Ditambahkan', `${code} • ${name} berhasil ditambahkan ke daftar Master ATK.`, 'success');
 
             if (IS_GAS_ENV) {
-                google.script.run.addNewItemGAS(newItem, admin ? admin.name : 'Admin');
+                callGasApi('addNewItemGAS', { item: newItem, picName: admin ? admin.name : 'Admin' });
             }
         }
 
@@ -3190,7 +2788,7 @@ function formatSheetDate(val) {
             showToast('Stok Masuk Tercatat', `+${qty} ${item.unit} ${item.name} berhasil ditambahkan.`, 'success');
 
             if (IS_GAS_ENV) {
-                google.script.run.addStockInGAS({ itemId, qty, date, notes });
+                callGasApi('addStockInGAS', { payload: { itemId, qty, date, notes } });
             }
         }
 
@@ -3200,12 +2798,12 @@ function formatSheetDate(val) {
             renderAll();
             showToast('Item Dihapus', 'Item ATK telah dihapus dari daftar.', 'info');
             if (IS_GAS_ENV) {
-                google.script.run.deleteMasterItemGAS(itemId);
+                callGasApi('deleteMasterItemGAS', { itemId });
             }
         }
 
         // =========================================================================
-        // 10. USER MANAGEMENT & ACCESS GRANTED TAB (ADMIN)
+        // 10. USER MANAGEMENT & ACCESS GRANTED TAB
         // =========================================================================
         function renderUsersTab() {
             const tbody = document.getElementById('users-tbody');
@@ -3313,8 +2911,8 @@ function formatSheetDate(val) {
 
             if (IS_GAS_ENV) {
                 setSyncLoading(true, 'Menyimpan pengguna baru ke Google Spreadsheet...');
-                google.script.run
-                    .withSuccessHandler((data) => {
+                callGasApi('addUserGAS', { user: newUser })
+                    .then((data) => {
                         setSyncLoading(false);
                         if (data && Array.isArray(data.users)) {
                             appState.users = data.users;
@@ -3323,11 +2921,10 @@ function formatSheetDate(val) {
                         }
                         showToast('User Ditambahkan', `${name} (${role}) berhasil tersimpan ke Spreadsheet.`, 'success');
                     })
-                    .withFailureHandler((err) => {
+                    .catch((err) => {
                         setSyncLoading(false);
                         showToast('Gagal Simpan Spreadsheet', err.message || 'Terjadi kesalahan saat menyimpan user.', 'error');
-                    })
-                    .addUserGAS(newUser);
+                    });
             } else {
                 showToast('User Ditambahkan', `${name} (${role}) berhasil ditambahkan dengan Access Granted.`, 'success');
             }
@@ -3372,7 +2969,7 @@ function formatSheetDate(val) {
             showToast('Profil Diperbarui', `Data akun "${u.name}" berhasil disimpan.`, 'success');
 
             if (IS_GAS_ENV) {
-                google.script.run.editUserGAS(u);
+                callGasApi('editUserGAS', { userObj: u });
             }
         }
 
@@ -3391,7 +2988,7 @@ function formatSheetDate(val) {
             showToast('Akun Dihapus', `Akun "${target.name}" berhasil dihapus dari sistem.`, 'info');
 
             if (IS_GAS_ENV) {
-                google.script.run.deleteUserGAS(userId);
+                callGasApi('deleteUserGAS', { userId });
             }
         }
 
@@ -3403,7 +3000,7 @@ function formatSheetDate(val) {
             renderAll();
             showToast('Role Diperbarui', `Role ${u.name} diubah menjadi ${newRole}.`, 'info');
             if (IS_GAS_ENV) {
-                google.script.run.updateUserAccessGAS(u.id, u.role, u.granted);
+                callGasApi('updateUserAccessGAS', { userId: u.id, role: u.role, granted: u.granted });
             }
         }
 
@@ -3419,7 +3016,7 @@ function formatSheetDate(val) {
                 u.granted ? 'success' : 'error'
             );
             if (IS_GAS_ENV) {
-                google.script.run.updateUserAccessGAS(u.id, u.role, u.granted);
+                callGasApi('updateUserAccessGAS', { userId: u.id, role: u.role, granted: u.granted });
             }
         }
 
@@ -3431,7 +3028,7 @@ function formatSheetDate(val) {
         }
 
         // =========================================================================
-        // 11. NOTIFICATIONS, GAS MODAL & TOAST SYSTEM
+        // 11. NOTIFICATIONS, MODAL & TOAST SYSTEM
         // =========================================================================
         function renderNotifications() {
             const unread = appState.notifications.filter(n => !n.read).length;
@@ -3474,8 +3071,6 @@ function formatSheetDate(val) {
         }
 
         function openGasModal() {
-            const ta = document.getElementById('gas-code-textarea');
-            if (ta) ta.value = GAS_BACKEND_CODE;
             const modal = document.getElementById('gas-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -3485,14 +3080,6 @@ function formatSheetDate(val) {
             const modal = document.getElementById('gas-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
-        }
-
-        function copyGasCode() {
-            const ta = document.getElementById('gas-code-textarea');
-            if (!ta) return;
-            ta.select();
-            document.execCommand('copy');
-            showToast('Code.gs Disalin', 'Kode Google Apps Script berhasil disalin ke clipboard.', 'success');
         }
 
         function showToast(title, message, type = 'info') {
@@ -3520,8 +3107,8 @@ function formatSheetDate(val) {
             initTheme();
             loadLocalState();
             updateEnvIndicators();
-            renderAll();       // Langsung tampilkan Login Screen & isi dropdown pengguna seketika
-            bootstrapData();   // Sinkronisasi latar belakang dari Google Sheets jika di GAS
+            renderAll();
+            bootstrapData();
         });
     </script>
 </body>
