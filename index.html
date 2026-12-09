@@ -670,9 +670,12 @@
                             <span id="notif-badge" class="hidden absolute -top-1 -right-1 w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow">0</span>
                         </button>
                         <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-pastel-slateCard rounded-2xl shadow-2xl border border-pastel-grey dark:border-pastel-slateBorder overflow-hidden z-50">
-                            <div class="px-4 py-3 bg-pastel-creamDark/60 dark:bg-slate-800 border-b border-pastel-grey dark:border-pastel-slateBorder flex items-center justify-between">
+                            <div class="px-4 py-3 bg-pastel-creamDark/60 dark:bg-slate-800 border-b border-pastel-grey dark:border-pastel-slateBorder flex items-center justify-between gap-2">
                                 <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Notifikasi Permintaan & WA</span>
-                                <button onclick="markAllNotifsRead()" class="text-[11px] text-pastel-darkBlue dark:text-pastel-blue hover:underline font-semibold">Tandai Dibaca</button>
+                                <div class="flex items-center gap-2.5">
+                                    <button onclick="markAllNotifsRead()" class="text-[11px] text-pastel-darkBlue dark:text-pastel-blue hover:underline font-semibold">Tandai Dibaca</button>
+                                    <button onclick="clearAllNotifs()" class="text-[11px] text-rose-500 hover:underline font-semibold">Hapus Semua</button>
+                                </div>
                             </div>
                             <div id="notif-list" class="max-h-72 overflow-y-auto divide-y divide-pastel-grey/60 dark:divide-pastel-slateBorder"></div>
                         </div>
@@ -1235,7 +1238,7 @@
         // 1. KONFIGURASI URL WEB APP GOOGLE APPS SCRIPT (/exec)
         // =========================================================================
         // TEMPEL URL WEB APP (/exec) GOOGLE APPS SCRIPT ANDA DI BARIS BAWAH INI:
-        const GAS_API_URL = 'https://script.google.com/a/macros/nusantara.technology/s/AKfycbwh9CshnKWY5SyTROqobyLu__P06VcPtn3BXw6uRdoyC7HoHuLqd0ESiaWVSJnwwE6vwQ/exec';
+        const GAS_API_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT_ANDA/exec';
 
         const IS_NATIVE_GAS = (typeof google !== 'undefined' && google.script && google.script.run);
         const IS_API_CONFIGURED = (GAS_API_URL && !GAS_API_URL.includes('GANTI_DENGAN_ID'));
@@ -1330,9 +1333,7 @@
                     { id: 'u3', name: 'Andi Pratama', dept: 'Marketing', role: 'USER', wa: '6281234567803', granted: true, pin: '1234' },
                     { id: 'u4', name: 'Rina Marlina', dept: 'HRD & Legal', role: 'USER', wa: '6281234567804', granted: false, pin: '1234' }
                 ],
-                notifications: [
-                    { id: 'n-1', time: 'Baru saja', title: 'Request ATK Baru #REQ-101', message: 'Andi Pratama (Marketing) meminta 3 Pcs Spidol Whiteboard Hitam.', read: false, requestId: 'req-101' }
-                ]
+                notifications: []
             };
         }
 
@@ -1346,6 +1347,10 @@
                     appState = { ...getDefaultState(), ...parsed };
                     if (!Array.isArray(appState.users) || appState.users.length === 0) {
                         appState.users = getDefaultState().users;
+                    }
+                    // Bersihkan notifikasi template bawaan jika masih tersimpan di cache browser
+                    if (Array.isArray(appState.notifications)) {
+                        appState.notifications = appState.notifications.filter(n => n.id !== 'n-1');
                     }
                 }
             } catch (e) {
@@ -1393,7 +1398,13 @@
                     if (data) {
                         if (Array.isArray(data.items) && data.items.length > 0) appState.items = data.items;
                         if (Array.isArray(data.transactions)) appState.transactions = data.transactions;
-                        if (Array.isArray(data.requests)) appState.requests = data.requests;
+                        if (Array.isArray(data.requests)) {
+                            appState.requests = data.requests;
+                            // Hapus notifikasi yang merujuk ke request yang sudah tidak ada di Spreadsheet
+                            appState.notifications = (appState.notifications || []).filter(n =>
+                                !n.requestId || data.requests.some(r => r.id === n.requestId)
+                            );
+                        }
                         if (Array.isArray(data.users) && data.users.length > 0) appState.users = data.users;
                         if (Array.isArray(data.categories) && data.categories.length > 0) appState.categories = data.categories;
                         saveLocalState();
@@ -3068,6 +3079,13 @@
             appState.notifications.forEach(n => n.read = true);
             saveLocalState();
             renderNotifications();
+        }
+
+        function clearAllNotifs() {
+            appState.notifications = [];
+            saveLocalState();
+            renderNotifications();
+            showToast('Notifikasi Dibersihkan', 'Semua riwayat notifikasi telah dihapus.', 'info');
         }
 
         function openGasModal() {
