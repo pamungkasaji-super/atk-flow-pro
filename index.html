@@ -1267,7 +1267,7 @@
         const GAS_API_URL = 'https://script.google.com/a/macros/nusantara.technology/s/AKfycbwh9CshnKWY5SyTROqobyLu__P06VcPtn3BXw6uRdoyC7HoHuLqd0ESiaWVSJnwwE6vwQ/exec';
 
         const HAS_NATIVE_GAS = (typeof google !== 'undefined' && google.script && google.script.run);
-        const HAS_REMOTE_API = (typeof GAS_API_URL === 'string' && GAS_API_URL.startsWith('https://script.google.com/macros/s/') && !GAS_API_URL.includes('AKfycbwh9CshnKWY5SyTROqobyLu__P06VcPtn3BXw6uRdoyC7HoHuLqd0ESiaWVSJnwwE6vwQ'));
+        const HAS_REMOTE_API = (typeof GAS_API_URL === 'string' && GAS_API_URL.startsWith('https://script.google.com/macros/s/') && !GAS_API_URL.includes('GANTI_DENGAN_ID'));
         const IS_GAS_ENV = HAS_NATIVE_GAS || HAS_REMOTE_API;
         const STORAGE_KEY = 'atk_flow_pro_gas_v4';
 
