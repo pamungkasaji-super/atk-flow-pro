@@ -944,8 +944,19 @@
 
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Pilih Item ATK</label>
+                                <!-- Searchable Item Picker -->
+                                <div class="relative mb-2">
+                                    <i class="ph-bold ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                                    <input type="text" id="req-item-search" oninput="filterRequestItemOptions()" placeholder="Cari kode, nama item, atau kategori ATK..." class="w-full pl-9 pr-9 py-2.5 rounded-2xl bg-pastel-cream dark:bg-slate-800 border border-pastel-grey dark:border-pastel-slateBorder text-xs sm:text-sm text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-pastel-blue">
+                                    <button type="button" id="req-item-search-clear" onclick="clearRequestItemSearch()" title="Hapus pencarian" class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-rose-500 transition">
+                                        <i class="ph-bold ph-x text-xs"></i>
+                                    </button>
+                                </div>
                                 <select id="req-item-select" onchange="updateRequestStockHint()" required class="w-full px-4 py-3 rounded-2xl bg-pastel-cream dark:bg-slate-800 border border-pastel-grey dark:border-pastel-slateBorder text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-pastel-blue"></select>
-                                <p id="req-stock-hint" class="text-xs text-pastel-darkBlue dark:text-pastel-blue mt-1.5 font-semibold">Sisa stok tersedia: -</p>
+                                <div class="flex items-center justify-between gap-2 mt-1.5">
+                                    <p id="req-stock-hint" class="text-xs text-pastel-darkBlue dark:text-pastel-blue font-semibold">Sisa stok tersedia: -</p>
+                                    <span id="req-item-match-count" class="text-[11px] text-slate-400"></span>
+                                </div>
                             </div>
 
                             <div>
@@ -2332,16 +2343,10 @@
                 reqInput.value = `${activeUser.name} (${activeUser.dept})`;
             }
 
-            const itemSel = document.getElementById('req-item-select');
-            if (itemSel) {
-                const prev = itemSel.value;
-                itemSel.innerHTML = appState.items.map(i => `<option value="${i.id}">${i.code} - ${i.name} (Stok: ${i.stock} ${i.unit})</option>`).join('');
-                if (prev && appState.items.some(i => i.id === prev)) itemSel.value = prev;
-                updateRequestStockHint();
-            }
+            filterRequestItemOptions();
 
             const myReqs = activeUser && activeUser.role === 'USER'
-                ? appState.requests.filter(r => r.userId === activeUser.id)
+                ? appState.requests.filter(r => r.userId === activeUser.id || (r.requester || '').includes(activeUser.name))
                 : appState.requests;
 
             const tbody = document.getElementById('user-requests-tbody');
@@ -2360,11 +2365,13 @@
                     <td class="py-3.5 px-4 font-bold text-slate-800 dark:text-white">${r.itemName}</td>
                     <td class="py-3.5 px-4 text-right font-extrabold">${r.qty}</td>
                     <td class="py-3.5 px-4">
-                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${r.status === 'PENDING' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${r.status}</span>
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${r.status === 'PENDING' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                            ${r.status}
+                        </span>
                     </td>
                     <td class="py-3.5 px-5 text-right">
-                        <button onclick="openWaModalForRequest('${r.id}')" class="px-3 py-1.5 rounded-xl bg-[#25D366]/15 hover:bg-[#25D366]/25 text-[#15803d] dark:text-[#25D366] text-xs font-bold inline-flex items-center gap-1 transition">
-                            <i class="ph-fill ph-whatsapp-logo"></i> Kirim WA
+                        <button onclick="openWaModalForRequest('${r.id}')" class="px-3 py-1.5 rounded-xl bg-[#25D366]/15 hover:bg-[#25D366]/25 text-[#179c49] dark:text-[#25D366] text-xs font-bold inline-flex items-center gap-1 transition">
+                            <i class="ph-fill ph-whatsapp-logo"></i> Alert WA
                         </button>
                     </td>
                 </tr>
@@ -2378,10 +2385,54 @@
                     </div>
                     <div class="flex items-center justify-between">
                         <h4 class="font-bold text-sm text-slate-800 dark:text-white">${r.itemName} (Qty: ${r.qty})</h4>
-                        <button onclick="openWaModalForRequest('${r.id}')" class="px-2.5 py-1 rounded-lg bg-[#25D366] text-white font-bold inline-flex items-center gap-1"><i class="ph-fill ph-whatsapp-logo"></i> WA</button>
+                        <button onclick="openWaModalForRequest('${r.id}')" class="px-3 py-1.5 rounded-xl bg-[#25D366] text-white font-bold flex items-center gap-1">
+                            <i class="ph-fill ph-whatsapp-logo"></i> WA
+                        </button>
                     </div>
                 </div>
             `).join('');
+        }
+
+        function filterRequestItemOptions() {
+            const itemSel = document.getElementById('req-item-select');
+            const searchInput = document.getElementById('req-item-search');
+            const clearBtn = document.getElementById('req-item-search-clear');
+            const matchCountEl = document.getElementById('req-item-match-count');
+            if (!itemSel) return;
+
+            const query = (searchInput?.value || '').toLowerCase().trim();
+            if (clearBtn) clearBtn.classList.toggle('hidden', !query);
+
+            const prev = itemSel.value;
+            const filteredItems = appState.items.filter(i => {
+                if (!query) return true;
+                return (i.code || '').toLowerCase().includes(query)
+                    || (i.name || '').toLowerCase().includes(query)
+                    || (i.category || '').toLowerCase().includes(query);
+            });
+
+            if (matchCountEl) {
+                matchCountEl.textContent = query ? `${filteredItems.length} item ditemukan` : `${appState.items.length} item tersedia`;
+            }
+
+            if (filteredItems.length === 0) {
+                itemSel.innerHTML = `<option value="" disabled selected>-- Item "${searchInput.value}" tidak ditemukan --</option>`;
+            } else {
+                itemSel.innerHTML = filteredItems.map(i => `<option value="${i.id}">${i.code} - ${i.name} [${i.category}] (Stok: ${i.stock} ${i.unit})</option>`).join('');
+                if (prev && filteredItems.some(i => i.id === prev)) {
+                    itemSel.value = prev;
+                }
+            }
+            updateRequestStockHint();
+        }
+
+        function clearRequestItemSearch() {
+            const searchInput = document.getElementById('req-item-search');
+            if (searchInput) {
+                searchInput.value = '';
+                searchInput.focus();
+            }
+            filterRequestItemOptions();
         }
 
         function updateRequestStockHint() {
@@ -2431,6 +2482,8 @@
             });
 
             document.getElementById('req-notes').value = '';
+            const reqSearchInput = document.getElementById('req-item-search');
+            if (reqSearchInput) reqSearchInput.value = '';
             saveLocalState();
             renderAll();
             showToast('Permintaan Terkirim', 'Notifikasi siap dikirim ke WhatsApp Admin & Petugas.', 'success');
