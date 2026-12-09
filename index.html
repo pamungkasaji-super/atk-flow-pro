@@ -124,6 +124,7 @@
                     <div class="relative">
                         <i class="ph-duotone ph-user-circle absolute left-3.5 top-1/2 -translate-y-1/2 text-lg text-pastel-darkBlue dark:text-pastel-blue"></i>
                         <select id="login-user-select" required class="w-full pl-10 pr-4 py-3 rounded-2xl bg-pastel-cream dark:bg-slate-800 border border-pastel-grey dark:border-pastel-slateBorder text-xs sm:text-sm font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-pastel-blue">
+                            <option value="" disabled selected>-- Pilih Akun Pengguna --</option>
                         </select>
                     </div>
                 </div>
@@ -1301,6 +1302,7 @@
         // 2. INITIAL STATE, LOCAL STORAGE & DATA BOOTSTRAPPING
         // =========================================================================
         let currentCompressedProofBase64 = null;
+        let isSyncingInitial = false;
 
         function getDefaultState() {
             const today = new Date().toISOString().split('T')[0];
@@ -1393,8 +1395,11 @@
 
         function bootstrapData() {
             if (!IS_GAS_ENV) return;
+            isSyncingInitial = true;
+            renderLoginScreen();
             callGasApi('getInitialData')
                 .then((data) => {
+                    isSyncingInitial = false;
                     if (data) {
                         if (Array.isArray(data.items) && data.items.length > 0) appState.items = data.items;
                         if (Array.isArray(data.transactions)) appState.transactions = data.transactions;
@@ -1412,6 +1417,8 @@
                     }
                 })
                 .catch((err) => {
+                    isSyncingInitial = false;
+                    renderLoginScreen();
                     console.warn('Gagal sinkronisasi awal dari Spreadsheet:', err);
                 });
         }
@@ -1492,16 +1499,15 @@
             const loginForm = document.getElementById('login-form');
             const regForm = document.getElementById('register-form');
             const errBox = document.getElementById('login-error-box');
-            const waResult = document.getElementById('register-wa-result');
+            const regRes = document.getElementById('register-wa-result');
             if (errBox) errBox.classList.add('hidden');
+            if (regRes) regRes.classList.add('hidden');
             if (mode === 'register') {
                 loginForm?.classList.add('hidden');
                 regForm?.classList.remove('hidden');
-                if (waResult) waResult.classList.add('hidden');
             } else {
                 regForm?.classList.add('hidden');
                 loginForm?.classList.remove('hidden');
-                renderLoginScreen();
             }
         }
 
@@ -1509,12 +1515,20 @@
             const select = document.getElementById('login-user-select');
             if (!select) return;
             const currentVal = select.value;
-            select.innerHTML = appState.users.map(u => {
+            const placeholderLabel = isSyncingInitial
+                ? 'Memuat daftar pengguna dari Spreadsheet...'
+                : '-- Pilih Akun Pengguna --';
+
+            const optionsHtml = appState.users.map(u => {
                 const statusTag = u.granted ? '' : ' • [Menunggu Approval]';
                 return `<option value="${u.id}">${u.name} — [${u.role}] (${u.dept})${statusTag}</option>`;
             }).join('');
+
+            select.innerHTML = `<option value="" disabled ${!currentVal ? 'selected' : ''}>${placeholderLabel}</option>` + optionsHtml;
             if (currentVal && appState.users.some(u => u.id === currentVal)) {
                 select.value = currentVal;
+            } else {
+                select.value = '';
             }
         }
 
@@ -1524,6 +1538,12 @@
             const pin = document.getElementById('login-pin-input').value.trim();
             const errBox = document.getElementById('login-error-box');
             const errText = document.getElementById('login-error-text');
+
+            if (!userId) {
+                if (errText) errText.textContent = 'Silakan pilih akun pengguna terlebih dahulu atau klik "Daftar Akun Baru".';
+                errBox?.classList.remove('hidden');
+                return;
+            }
 
             const user = appState.users.find(u => u.id === userId);
             if (!user) return;
