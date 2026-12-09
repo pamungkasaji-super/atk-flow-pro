@@ -22,16 +22,16 @@
                     },
                     colors: {
                         pastel: {
-                            darkBlue: '#4A6B82',      /* Dark Pastel Blue */
+                            darkBlue: '#4A6B82',
                             darkBlueHover: '#3A566A',
-                            blue: '#8BAAC4',          /* Pastel Blue */
-                            blueLight: '#E5EEF5',     /* Soft Pastel Blue */
-                            cream: '#FAF8F5',         /* Warm Cream */
-                            creamDark: '#F0ECE4',     /* Deeper Cream */
-                            grey: '#E5E7EB',          /* Soft Pastel Grey */
-                            slateDark: '#171D24',     /* Dark Mode Background */
-                            slateCard: '#202832',     /* Dark Mode Surface */
-                            slateBorder: '#2E3947',   /* Dark Mode Border */
+                            blue: '#8BAAC4',
+                            blueLight: '#E5EEF5',
+                            cream: '#FAF8F5',
+                            creamDark: '#F0ECE4',
+                            grey: '#E5E7EB',
+                            slateDark: '#171D24',
+                            slateCard: '#202832',
+                            slateBorder: '#2E3947',
                         }
                     },
                     boxShadow: {
@@ -43,33 +43,14 @@
         }
     </script>
     <style>
-        body {
-            -webkit-tap-highlight-color: transparent;
-        }
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #9BB4CA;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #334B61;
-        }
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        .fade-in {
-            animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
+        body { -webkit-tap-highlight-color: transparent; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #9BB4CA; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #334B61; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .fade-in { animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
@@ -81,7 +62,7 @@
     <!-- Toast Notification Stack -->
     <div id="toast-container" class="fixed top-4 right-4 z-[60] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-    <!-- Loading Overlay (Active during GAS Sync) -->
+    <!-- Loading Overlay -->
     <div id="sync-overlay" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs">
         <div class="bg-white dark:bg-pastel-slateCard px-6 py-4 rounded-2xl shadow-xl border border-pastel-grey dark:border-pastel-slateBorder flex items-center gap-3">
             <div class="w-5 h-5 border-2 border-pastel-darkBlue dark:border-pastel-blue border-t-transparent rounded-full animate-spin"></div>
@@ -94,7 +75,6 @@
     <!-- ===================================================================== -->
     <div id="login-screen" class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 bg-pastel-cream dark:bg-pastel-slateDark">
         <div class="max-w-md w-full bg-white dark:bg-pastel-slateCard rounded-3xl shadow-2xl border border-pastel-grey dark:border-pastel-slateBorder overflow-hidden fade-in">
-            <!-- Header Brand Login -->
             <div class="p-6 sm:p-8 bg-pastel-blueLight/50 dark:bg-slate-800/70 border-b border-pastel-grey dark:border-pastel-slateBorder text-center">
                 <div class="w-16 h-16 rounded-2xl overflow-hidden shadow-soft mx-auto mb-4 bg-[#0066F5]">
                     <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -117,14 +97,13 @@
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Sistem Manajemen In, Out & Stock ATK</p>
             </div>
 
-            <!-- Form Login -->
             <form id="login-form" onsubmit="handleLogin(event)" class="p-6 sm:p-7 space-y-4">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">Pilih Akun Pengguna</label>
                     <div class="relative">
                         <i class="ph-duotone ph-user-circle absolute left-3.5 top-1/2 -translate-y-1/2 text-lg text-pastel-darkBlue dark:text-pastel-blue"></i>
                         <select id="login-user-select" required class="w-full pl-10 pr-4 py-3 rounded-2xl bg-pastel-cream dark:bg-slate-800 border border-pastel-grey dark:border-pastel-slateBorder text-xs sm:text-sm font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-pastel-blue">
-                            <option value="" disabled selected>-- Pilih Akun Pengguna --</option>
+                            <option value="">-- Pilih Akun Pengguna --</option>
                         </select>
                     </div>
                 </div>
@@ -161,7 +140,6 @@
                 </div>
             </form>
 
-            <!-- Form Register Akun Baru -->
             <form id="register-form" onsubmit="handleRegister(event)" class="hidden p-6 sm:p-7 space-y-3.5">
                 <div class="flex items-center justify-between mb-1">
                     <h2 class="text-sm font-extrabold text-slate-800 dark:text-white flex items-center gap-1.5">
@@ -218,10 +196,9 @@
             </form>
         </div>
 
-        <!-- Footer Info Aplikasi & Developer -->
         <div class="mt-5 text-center space-y-0.5 fade-in">
             <p class="text-xs font-bold text-slate-600 dark:text-slate-300">
-                ATK Flow Pro <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-full bg-pastel-blueLight/80 dark:bg-slate-800 text-pastel-darkBlue dark:text-pastel-blue ml-1">v1.0.0</span>
+                ATK Flow Pro <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-full bg-pastel-blueLight/80 dark:bg-slate-800 text-pastel-darkBlue dark:text-pastel-blue ml-1">v1.1.0</span>
             </p>
             <p class="text-[11px] text-slate-500 dark:text-slate-400">
                 Dikembangkan oleh <span class="font-bold text-pastel-darkBlue dark:text-pastel-blueLight">Pam</span>
@@ -274,48 +251,7 @@
         </div>
     </div>
 
-    <!-- MODAL 2: KODE GOOGLE APPS SCRIPT (Code.gs) -->
-    <div id="gas-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-5">
-        <div class="bg-white dark:bg-pastel-slateCard rounded-3xl shadow-2xl max-w-3xl w-full border border-pastel-grey dark:border-pastel-slateBorder overflow-hidden flex flex-col max-h-[90vh] fade-in">
-            <div class="px-5 py-4 bg-pastel-blueLight/70 dark:bg-pastel-darkBlue/50 border-b border-pastel-grey dark:border-pastel-slateBorder flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-2xl bg-pastel-darkBlue text-white flex items-center justify-center shadow-sm">
-                        <i class="ph-duotone ph-file-code text-2xl"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">Integrasi Google Apps Script & Spreadsheet (Code.gs)</h3>
-                        <p class="text-xs text-slate-600 dark:text-slate-300">Otomatis membuat sheet Master_ATK, Transaksi_Log, Request_ATK & User_Access</p>
-                    </div>
-                </div>
-                <button onclick="closeGasModal()" class="p-2 rounded-xl text-slate-500 hover:bg-slate-200/60 dark:hover:bg-slate-700 transition">
-                    <i class="ph ph-x text-lg"></i>
-                </button>
-            </div>
-            <div class="p-5 overflow-y-auto space-y-4 flex-1">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                    <div class="p-3 rounded-2xl bg-pastel-cream dark:bg-slate-800/70 border border-pastel-grey dark:border-pastel-slateBorder">
-                        <span class="font-bold text-pastel-darkBlue dark:text-pastel-blue block mb-1">1. Buka Spreadsheet</span>
-                        <p class="text-slate-600 dark:text-slate-400">Buat Google Spreadsheet baru, lalu klik menu <b>Ekstensi &rarr; Apps Script</b>.</p>
-                    </div>
-                    <div class="p-3 rounded-2xl bg-pastel-cream dark:bg-slate-800/70 border border-pastel-grey dark:border-pastel-slateBorder">
-                        <span class="font-bold text-pastel-darkBlue dark:text-pastel-blue block mb-1">2. Tempel Kode</span>
-                        <p class="text-slate-600 dark:text-slate-400">Salin kode <b>Code.gs</b> ke Apps Script dan deploy sebagai Aplikasi Web.</p>
-                    </div>
-                    <div class="p-3 rounded-2xl bg-pastel-cream dark:bg-slate-800/70 border border-pastel-grey dark:border-pastel-slateBorder">
-                        <span class="font-bold text-pastel-darkBlue dark:text-pastel-blue block mb-1">3. Hubungkan ke Vercel</span>
-                        <p class="text-slate-600 dark:text-slate-400">Tempel URL <code>/exec</code> ke variabel <code>GAS_API_URL</code> di bagian bawah file HTML ini.</p>
-                    </div>
-                </div>
-            </div>
-            <div class="px-5 py-3.5 bg-pastel-creamDark/60 dark:bg-slate-800/60 border-t border-pastel-grey dark:border-pastel-slateBorder flex justify-end">
-                <button onclick="closeGasModal()" class="px-4 py-2 text-xs font-semibold rounded-xl bg-pastel-darkBlue text-white hover:bg-pastel-darkBlueHover transition">
-                    Tutup Panduan
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL 3: KONFIRMASI DELIVERY & UPLOAD BUKTI FOTO PENYERAHAN -->
+    <!-- MODAL 2: KONFIRMASI DELIVERY & UPLOAD BUKTI FOTO PENYERAHAN -->
     <div id="delivery-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
         <div class="bg-white dark:bg-pastel-slateCard rounded-3xl shadow-2xl max-w-lg w-full border border-pastel-grey dark:border-pastel-slateBorder overflow-hidden flex flex-col max-h-[92vh] fade-in">
             <div class="px-5 py-4 bg-pastel-blueLight/70 dark:bg-pastel-darkBlue/40 border-b border-pastel-grey dark:border-pastel-slateBorder flex items-center justify-between">
@@ -397,7 +333,7 @@
         </div>
     </div>
 
-    <!-- MODAL 4: PRATINJAU BUKTI FOTO PENYERAHAN -->
+    <!-- MODAL 3: PRATINJAU BUKTI FOTO PENYERAHAN / PREVIEW FOTO PRODUK -->
     <div id="proof-viewer-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4">
         <div class="bg-white dark:bg-pastel-slateCard rounded-3xl shadow-2xl max-w-xl w-full border border-pastel-grey dark:border-pastel-slateBorder overflow-hidden flex flex-col max-h-[92vh] fade-in">
             <div class="px-5 py-3.5 bg-pastel-creamDark/70 dark:bg-slate-800 border-b border-pastel-grey dark:border-pastel-slateBorder flex items-center justify-between">
@@ -410,7 +346,7 @@
                 </button>
             </div>
             <div class="bg-slate-950 flex items-center justify-center overflow-hidden">
-                <img id="proof-viewer-img" src="" alt="Bukti Foto Penyerahan" class="max-h-[58vh] w-auto object-contain">
+                <img id="proof-viewer-img" src="" alt="Preview Foto" class="max-h-[58vh] w-auto object-contain">
             </div>
             <div class="p-4 sm:p-5 space-y-2 text-xs bg-white dark:bg-pastel-slateCard">
                 <div class="grid grid-cols-2 gap-2">
@@ -419,12 +355,12 @@
                         <span class="font-bold text-slate-800 dark:text-white" id="proof-viewer-item">-</span>
                     </div>
                     <div>
-                        <span class="text-slate-400 block text-[10px]">Waktu & Petugas Delivery</span>
+                        <span class="text-slate-400 block text-[10px]">Info Tambahan</span>
                         <span class="font-bold text-pastel-darkBlue dark:text-pastel-blueLight" id="proof-viewer-petugas">-</span>
                     </div>
                 </div>
                 <div>
-                    <span class="text-slate-400 block text-[10px]">Pemohon & Catatan Penyerahan</span>
+                    <span class="text-slate-400 block text-[10px]">Keterangan</span>
                     <p class="font-semibold text-slate-700 dark:text-slate-200" id="proof-viewer-notes">-</p>
                 </div>
             </div>
@@ -434,7 +370,7 @@
         </div>
     </div>
 
-    <!-- MODAL 5: EDIT DATA AKUN PENGGUNA (Admin) -->
+    <!-- MODAL 4: EDIT DATA AKUN PENGGUNA (Admin) -->
     <div id="edit-user-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
         <div class="bg-white dark:bg-pastel-slateCard rounded-3xl shadow-2xl max-w-md w-full border border-pastel-grey dark:border-pastel-slateBorder overflow-hidden fade-in">
             <div class="px-5 py-4 bg-pastel-blueLight/70 dark:bg-pastel-darkBlue/40 border-b border-pastel-grey dark:border-pastel-slateBorder flex items-center justify-between">
@@ -492,7 +428,7 @@
         </div>
     </div>
 
-    <!-- MODAL 6: EDIT MASTER ITEM ATK (Admin) -->
+    <!-- MODAL 5: EDIT MASTER ITEM ATK (Admin + Foto Produk) -->
     <div id="edit-item-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
         <div class="bg-white dark:bg-pastel-slateCard rounded-3xl shadow-2xl max-w-md w-full border border-pastel-grey dark:border-pastel-slateBorder overflow-hidden fade-in">
             <div class="px-5 py-4 bg-pastel-blueLight/70 dark:bg-pastel-darkBlue/40 border-b border-pastel-grey dark:border-pastel-slateBorder flex items-center justify-between">
@@ -502,7 +438,7 @@
                     </div>
                     <div>
                         <h3 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">Edit Master Item ATK</h3>
-                        <p class="text-[11px] text-slate-600 dark:text-slate-300">Perbarui kode, nama item, kategori, satuan, atau stok</p>
+                        <p class="text-[11px] text-slate-600 dark:text-slate-300">Perbarui kode, nama, foto produk, kategori, atau stok</p>
                     </div>
                 </div>
                 <button onclick="closeEditItemModal()" class="p-2 rounded-xl text-slate-500 hover:bg-slate-200/60 dark:hover:bg-slate-700 transition">
@@ -527,6 +463,30 @@
                     <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Nama Item ATK</label>
                     <input type="text" id="edit-item-name" required class="w-full px-3.5 py-2.5 rounded-2xl bg-pastel-cream dark:bg-slate-800 border border-pastel-grey dark:border-pastel-slateBorder text-sm font-semibold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-pastel-blue">
                 </div>
+
+                <!-- Foto Produk Item (Edit) -->
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block font-bold text-slate-700 dark:text-slate-200">Foto Produk ATK <span class="text-[10px] font-normal text-slate-400">(Opsional)</span></label>
+                        <span class="text-[10px] text-slate-400">Otomatis dikompres</span>
+                    </div>
+                    <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-pastel-cream dark:bg-slate-800 border border-pastel-grey dark:border-pastel-slateBorder">
+                        <img id="edit-item-photo-preview" src="https://placehold.co/120x120/E5EEF5/4A6B82?text=No+Img" alt="Preview Produk" class="w-14 h-14 rounded-xl object-cover border border-pastel-grey dark:border-pastel-slateBorder shrink-0 bg-white">
+                        <div class="flex-1 min-w-0 space-y-1.5">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <label for="edit-item-photo-input" class="cursor-pointer px-3 py-1.5 rounded-xl bg-pastel-darkBlue hover:bg-pastel-darkBlueHover text-white text-[11px] font-bold inline-flex items-center gap-1 transition">
+                                    <i class="ph-bold ph-upload-simple"></i> Pilih / Ganti Foto
+                                </label>
+                                <button type="button" id="edit-item-photo-clear" onclick="clearItemPhoto('edit')" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 text-[11px] font-bold hover:opacity-80 transition">
+                                    Hapus Foto
+                                </button>
+                            </div>
+                            <p id="edit-item-photo-name" class="text-[10px] text-slate-400 truncate">Belum ada foto produk dipilih</p>
+                        </div>
+                    </div>
+                    <input type="file" id="edit-item-photo-input" accept="image/*" onchange="handleItemPhotoSelect(event, 'edit')" class="hidden">
+                </div>
+
                 <div class="grid grid-cols-3 gap-3">
                     <div>
                         <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Satuan</label>
@@ -596,11 +556,11 @@
                     <span id="env-dot" class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
                     <div>
                         <div id="env-title" class="text-xs font-bold text-slate-700 dark:text-slate-200">Mode Preview Lokal</div>
-                        <div id="env-subtitle" class="text-[10px] text-slate-500 dark:text-slate-400">Siap deploy ke Google Sheets</div>
+                        <div id="env-subtitle" class="text-[10px] text-slate-500 dark:text-slate-400">Menunggu koneksi Google Sheets</div>
                     </div>
                 </div>
-                <button onclick="openGasModal()" class="p-1.5 rounded-xl bg-pastel-blueLight/80 dark:bg-pastel-darkBlue text-pastel-darkBlue dark:text-pastel-blueLight hover:opacity-80 transition" title="Lihat Panduan Google Apps Script">
-                    <i class="ph-bold ph-code text-base"></i>
+                <button onclick="bootstrapData(true)" class="p-1.5 rounded-xl bg-pastel-blueLight/80 dark:bg-pastel-darkBlue text-pastel-darkBlue dark:text-pastel-blueLight hover:opacity-80 transition" title="Sinkronisasi Ulang Sekarang">
+                    <i class="ph-bold ph-arrows-clockwise text-base"></i>
                 </button>
             </div>
         </div>
@@ -608,9 +568,9 @@
         <nav id="desktop-nav-list" class="flex-1 px-4 py-5 space-y-1.5 overflow-y-auto"></nav>
 
         <div class="p-4 border-t border-pastel-grey/70 dark:border-pastel-slateBorder space-y-2">
-            <button onclick="openGasModal()" class="w-full py-2.5 px-3.5 rounded-2xl bg-pastel-creamDark/80 hover:bg-pastel-blueLight/60 dark:bg-slate-800 dark:hover:bg-slate-700 border border-pastel-grey dark:border-pastel-slateBorder text-xs font-bold text-pastel-darkBlue dark:text-pastel-blueLight flex items-center justify-center gap-2 transition">
-                <i class="ph-duotone ph-google-logo text-base"></i>
-                <span>Info Koneksi Sheets</span>
+            <button onclick="bootstrapData(true)" class="w-full py-2.5 px-3.5 rounded-2xl bg-pastel-creamDark/80 hover:bg-pastel-blueLight/60 dark:bg-slate-800 dark:hover:bg-slate-700 border border-pastel-grey dark:border-pastel-slateBorder text-xs font-bold text-pastel-darkBlue dark:text-pastel-blueLight flex items-center justify-center gap-2 transition">
+                <i class="ph-bold ph-arrows-clockwise text-base"></i>
+                <span>Sync Data Spreadsheet</span>
             </button>
             <button onclick="handleLogout()" class="w-full py-2.5 px-3.5 rounded-2xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-900/25 dark:hover:bg-rose-900/40 border border-rose-200/70 dark:border-rose-800/50 text-xs font-bold text-rose-600 dark:text-rose-400 flex items-center justify-center gap-2 transition">
                 <i class="ph-bold ph-sign-out text-base"></i>
@@ -626,6 +586,7 @@
 
         <header class="sticky top-0 z-30 bg-white/90 dark:bg-pastel-slateCard/90 backdrop-blur-md border-b border-pastel-grey dark:border-pastel-slateBorder">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
+                
                 <div class="flex items-center gap-2.5 lg:hidden">
                     <div class="w-9 h-9 rounded-xl overflow-hidden shadow-sm shrink-0 bg-[#0066F5]">
                         <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -637,7 +598,7 @@
                     </div>
                     <div>
                         <h1 class="font-extrabold text-sm sm:text-base text-pastel-darkBlue dark:text-white leading-tight">ATK Flow</h1>
-                        <span id="mobile-env-label" class="text-[10px] font-medium text-slate-500 dark:text-slate-400 block leading-none">Apps Script Ready</span>
+                        <span id="mobile-env-label" class="text-[10px] font-medium text-slate-500 dark:text-slate-400 block leading-none">Sheets Sync Ready</span>
                     </div>
                 </div>
 
@@ -658,11 +619,13 @@
                             <span id="logged-user-name" class="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate leading-tight">-</span>
                             <span id="logged-user-dept" class="text-[10px] text-slate-400 truncate leading-tight hidden sm:block">-</span>
                         </div>
-                        <span id="active-role-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-pastel-darkBlue text-white shrink-0">ADMIN</span>
+                        <span id="active-role-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-pastel-darkBlue text-white shrink-0">
+                            ADMIN
+                        </span>
                     </div>
 
-                    <button onclick="openGasModal()" class="lg:hidden p-2.5 rounded-xl bg-pastel-cream dark:bg-slate-800 border border-pastel-grey dark:border-pastel-slateBorder text-pastel-darkBlue dark:text-pastel-blue hover:bg-pastel-blueLight/50 transition" title="Info Google Apps Script">
-                        <i class="ph-bold ph-code text-base"></i>
+                    <button onclick="bootstrapData(true)" class="lg:hidden p-2.5 rounded-xl bg-pastel-cream dark:bg-slate-800 border border-pastel-grey dark:border-pastel-slateBorder text-pastel-darkBlue dark:text-pastel-blue hover:bg-pastel-blueLight/50 transition" title="Sync Data Spreadsheet">
+                        <i class="ph-bold ph-arrows-clockwise text-base"></i>
                     </button>
 
                     <div class="relative">
@@ -731,8 +694,11 @@
                 </button>
             </div>
 
-            <!-- TAB 1: MONITORING -->
+            <!-- ================================================================= -->
+            <!-- TAB 1: MONITORING                                                 -->
+            <!-- ================================================================= -->
             <section id="tab-monitoring" class="tab-content hidden space-y-6 fade-in">
+                
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div class="bg-white dark:bg-pastel-slateCard p-5 rounded-3xl border border-pastel-grey dark:border-pastel-slateBorder shadow-card flex items-center justify-between">
                         <div>
@@ -776,7 +742,7 @@
                                 <i class="ph-duotone ph-chart-bar text-pastel-darkBlue dark:text-pastel-blue text-xl"></i>
                                 Rekapitulasi Sisa Stock, Pemasukkan & Pengeluaran
                             </h3>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">Ringkasan stok akhir per jenis item ATK</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Ringkasan stok akhir per jenis item ATK (klik foto untuk memperbesar)</p>
                         </div>
                         <span class="inline-flex items-center gap-1.5 text-[11px] px-3 py-1 rounded-full bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 font-semibold w-fit">
                             <span class="w-2 h-2 rounded-full bg-rose-500"></span> Stok Menipis (&le; Min)
@@ -789,7 +755,7 @@
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-pastel-creamDark/60 dark:bg-slate-800/70 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-pastel-grey dark:border-pastel-slateBorder">
-                                    <th class="py-3.5 px-5 font-bold">Kode & Nama Item</th>
+                                    <th class="py-3.5 px-5 font-bold">Foto & Kode Item</th>
                                     <th class="py-3.5 px-4 font-bold">Kategori</th>
                                     <th class="py-3.5 px-4 font-bold text-right">Pemasukkan (In)</th>
                                     <th class="py-3.5 px-4 font-bold text-right">Pengeluaran (Out)</th>
@@ -885,7 +851,9 @@
                 </div>
             </section>
 
-            <!-- TAB 2: DELIVERY ITEM -->
+            <!-- ================================================================= -->
+            <!-- TAB 2: DELIVERY ITEM                                              -->
+            <!-- ================================================================= -->
             <section id="tab-delivery" class="tab-content hidden space-y-6 fade-in">
                 <div class="bg-white dark:bg-pastel-slateCard rounded-3xl border border-pastel-grey dark:border-pastel-slateBorder shadow-card overflow-hidden">
                     <div class="p-5 border-b border-pastel-grey dark:border-pastel-slateBorder flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -922,7 +890,9 @@
                 </div>
             </section>
 
-            <!-- TAB 3: REQUEST ATK -->
+            <!-- ================================================================= -->
+            <!-- TAB 3: REQUEST ATK (Dengan Pencarian & Pratinjau Foto Produk)     -->
+            <!-- ================================================================= -->
             <section id="tab-request" class="tab-content hidden space-y-6 fade-in">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                     <div class="lg:col-span-5 bg-white dark:bg-pastel-slateCard rounded-3xl border border-pastel-grey dark:border-pastel-slateBorder shadow-card p-5 sm:p-6 h-fit">
@@ -943,12 +913,11 @@
                             </div>
 
                             <div>
-                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Pilih Item ATK</label>
-                                <!-- Searchable Item Picker -->
+                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Cari & Pilih Item ATK</label>
                                 <div class="relative mb-2">
                                     <i class="ph-bold ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                                    <input type="text" id="req-item-search" oninput="filterRequestItemOptions()" placeholder="Cari kode, nama item, atau kategori ATK..." class="w-full pl-9 pr-9 py-2.5 rounded-2xl bg-pastel-cream dark:bg-slate-800 border border-pastel-grey dark:border-pastel-slateBorder text-xs sm:text-sm text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-pastel-blue">
-                                    <button type="button" id="req-item-search-clear" onclick="clearRequestItemSearch()" title="Hapus pencarian" class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-rose-500 transition">
+                                    <input type="text" id="req-item-search" oninput="filterRequestItemOptions()" placeholder="Ketik nama, kode, atau kategori item..." class="w-full pl-9 pr-8 py-2.5 rounded-2xl bg-pastel-cream dark:bg-slate-800 border border-pastel-grey dark:border-pastel-slateBorder text-xs font-medium text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-pastel-blue">
+                                    <button type="button" id="req-item-search-clear" onclick="clearRequestItemSearch()" title="Hapus pencarian" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-rose-500 transition">
                                         <i class="ph-bold ph-x text-xs"></i>
                                     </button>
                                 </div>
@@ -956,6 +925,24 @@
                                 <div class="flex items-center justify-between gap-2 mt-1.5">
                                     <p id="req-stock-hint" class="text-xs text-pastel-darkBlue dark:text-pastel-blue font-semibold">Sisa stok tersedia: -</p>
                                     <span id="req-item-match-count" class="text-[11px] text-slate-400"></span>
+                                </div>
+
+                                <!-- Card Pratinjau Visual Item ATK yang Dipilih -->
+                                <div id="req-item-preview-card" class="mt-3 p-3 rounded-2xl bg-pastel-cream/90 dark:bg-slate-800/80 border border-pastel-grey dark:border-pastel-slateBorder flex items-center gap-3.5 transition">
+                                    <div onclick="openSelectedRequestItemZoom()" class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border border-pastel-grey dark:border-pastel-slateBorder bg-white dark:bg-slate-900 shrink-0 cursor-zoom-in group">
+                                        <img id="req-item-preview-img" src="https://placehold.co/160x160/E5EEF5/4A6B82?text=ATK" alt="Preview Item ATK" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
+                                        <span class="absolute bottom-1 right-1 w-5 h-5 rounded-lg bg-slate-900/70 text-white flex items-center justify-center text-[10px]">
+                                            <i class="ph-bold ph-magnifying-glass-plus"></i>
+                                        </span>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex items-center gap-1.5 flex-wrap">
+                                            <span id="req-item-preview-code" class="font-mono text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-pastel-blueLight text-pastel-darkBlue dark:bg-pastel-darkBlue dark:text-pastel-blueLight">ATK-000</span>
+                                            <span id="req-item-preview-cat" class="text-[10px] font-semibold text-slate-400 truncate">Kategori</span>
+                                        </div>
+                                        <h4 id="req-item-preview-name" class="font-bold text-xs sm:text-sm text-slate-800 dark:text-white truncate mt-1">Pilih Item ATK</h4>
+                                        <p id="req-item-preview-hint" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Klik gambar untuk memperbesar foto produk</p>
+                                    </div>
                                 </div>
                             </div>
 
@@ -1007,7 +994,9 @@
                 </div>
             </section>
 
-            <!-- TAB 4: MASTER ITEM & STOK MASUK / IN -->
+            <!-- ================================================================= -->
+            <!-- TAB 4: MASTER ITEM & STOK MASUK / IN (Khusus Admin)               -->
+            <!-- ================================================================= -->
             <section id="tab-master" class="tab-content hidden space-y-6 fade-in">
                 <div class="bg-white dark:bg-pastel-slateCard rounded-3xl border border-pastel-grey dark:border-pastel-slateBorder shadow-card p-5 sm:p-6">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
@@ -1038,7 +1027,7 @@
                             </div>
                             <div>
                                 <h3 class="font-bold text-base text-slate-800 dark:text-white">Input Jenis Item ATK Baru</h3>
-                                <p class="text-xs text-slate-500 dark:text-slate-400">Tambahkan item baru ke Master_ATK Spreadsheet</p>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Tambahkan item baru beserta foto produk ke Master_ATK</p>
                             </div>
                         </div>
 
@@ -1060,6 +1049,28 @@
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Nama Item ATK</label>
                                 <input type="text" id="item-name" placeholder="Contoh: Sticky Notes Kuning 3x3" required class="w-full px-4 py-2.5 rounded-2xl bg-pastel-cream dark:bg-slate-800 border border-pastel-grey dark:border-pastel-slateBorder text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-pastel-blue">
+                            </div>
+
+                            <!-- Foto Produk Item (Tambah Baru) -->
+                            <div>
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Foto Produk ATK <span class="text-[10px] font-normal text-slate-400">(Agar user mudah mengenali item)</span></label>
+                                </div>
+                                <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-pastel-cream dark:bg-slate-800 border border-pastel-grey dark:border-pastel-slateBorder">
+                                    <img id="new-item-photo-preview" src="https://placehold.co/120x120/E5EEF5/4A6B82?text=No+Img" alt="Preview Item Baru" class="w-14 h-14 rounded-xl object-cover border border-pastel-grey dark:border-pastel-slateBorder shrink-0 bg-white">
+                                    <div class="flex-1 min-w-0 space-y-1.5">
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                            <label for="new-item-photo-input" class="cursor-pointer px-3 py-1.5 rounded-xl bg-pastel-darkBlue hover:bg-pastel-darkBlueHover text-white text-[11px] font-bold inline-flex items-center gap-1 transition">
+                                                <i class="ph-bold ph-camera-plus"></i> Unggah Foto Produk
+                                            </label>
+                                            <button type="button" id="new-item-photo-clear" onclick="clearItemPhoto('new')" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 text-[11px] font-bold hover:opacity-80 transition">
+                                                Hapus
+                                            </button>
+                                        </div>
+                                        <p id="new-item-photo-name" class="text-[10px] text-slate-400 truncate">Format JPG/PNG (Otomatis dikompres)</p>
+                                    </div>
+                                </div>
+                                <input type="file" id="new-item-photo-input" accept="image/*" onchange="handleItemPhotoSelect(event, 'new')" class="hidden">
                             </div>
 
                             <div class="grid grid-cols-3 gap-3">
@@ -1129,6 +1140,7 @@
                     </div>
                 </div>
 
+                <!-- Daftar Master Item -->
                 <div class="bg-white dark:bg-pastel-slateCard rounded-3xl border border-pastel-grey dark:border-pastel-slateBorder shadow-card overflow-hidden">
                     <div class="p-5 border-b border-pastel-grey dark:border-pastel-slateBorder flex items-center justify-between">
                         <h3 class="font-bold text-base text-slate-800 dark:text-white">Daftar Master Item ATK</h3>
@@ -1141,7 +1153,7 @@
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-pastel-creamDark/60 dark:bg-slate-800/70 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-pastel-grey dark:border-pastel-slateBorder">
-                                    <th class="py-3.5 px-5 font-bold">Kode</th>
+                                    <th class="py-3.5 px-5 font-bold">Foto & Kode</th>
                                     <th class="py-3.5 px-4 font-bold">Nama Item</th>
                                     <th class="py-3.5 px-4 font-bold">Kategori</th>
                                     <th class="py-3.5 px-4 font-bold">Satuan</th>
@@ -1156,7 +1168,9 @@
                 </div>
             </section>
 
-            <!-- TAB 5: ACCESS GRANTED & MANAJEMEN USER -->
+            <!-- ================================================================= -->
+            <!-- TAB 5: ACCESS GRANTED & MANAJEMEN USER (Khusus Admin)             -->
+            <!-- ================================================================= -->
             <section id="tab-users" class="tab-content hidden space-y-6 fade-in">
                 <div class="bg-white dark:bg-pastel-slateCard rounded-3xl border border-pastel-grey dark:border-pastel-slateBorder shadow-card overflow-hidden">
                     <div class="p-5 border-b border-pastel-grey dark:border-pastel-slateBorder flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -1168,22 +1182,22 @@
                             <p class="text-xs text-slate-500 dark:text-slate-400">Atur role (Admin, Petugas, User), nomor WhatsApp notifikasi, dan status izin akses</p>
                         </div>
                         <button onclick="resetDemoData()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-900/30 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 text-xs font-bold flex items-center gap-1.5 border border-rose-200 dark:border-rose-800 transition w-fit">
-                            <i class="ph-bold ph-arrow-counter-clockwise"></i> Reset Data Lokal
+                            <i class="ph-bold ph-arrow-counter-clockwise"></i> Reset Cache Browser
                         </button>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3 p-5 bg-pastel-cream/70 dark:bg-slate-800/40 border-b border-pastel-grey dark:border-pastel-slateBorder text-xs">
                         <div class="p-3.5 rounded-2xl bg-white dark:bg-pastel-slateCard border border-pastel-grey dark:border-pastel-slateBorder">
                             <span class="font-extrabold text-pastel-darkBlue dark:text-pastel-blueLight block mb-1">1. ADMIN (Full Access)</span>
-                            <p class="text-slate-500 dark:text-slate-400 leading-relaxed">Input jenis item, input stok masuk (In), request ATK, delivery item, monitoring, dan mengatur Access Granted.</p>
+                            <p class="text-slate-500 dark:text-slate-400 leading-relaxed">Input jenis item & foto produk, stok masuk (In), request ATK, delivery item, monitoring, dan mengatur Access Granted.</p>
                         </div>
                         <div class="p-3.5 rounded-2xl bg-white dark:bg-pastel-slateCard border border-pastel-grey dark:border-pastel-slateBorder">
                             <span class="font-extrabold text-sky-700 dark:text-sky-400 block mb-1">2. PETUGAS (Gudang & Delivery)</span>
-                            <p class="text-slate-500 dark:text-slate-400 leading-relaxed">Melihat jumlah stok, memproses delivery item permintaan masuk, dan melihat tab Monitoring.</p>
+                            <p class="text-slate-500 dark:text-slate-400 leading-relaxed">Melihat jumlah stok, memproses delivery item permintaan masuk + foto bukti, dan melihat tab Monitoring.</p>
                         </div>
                         <div class="p-3.5 rounded-2xl bg-white dark:bg-pastel-slateCard border border-pastel-grey dark:border-pastel-slateBorder">
                             <span class="font-extrabold text-emerald-700 dark:text-emerald-400 block mb-1">3. USER (Pemohon ATK)</span>
-                            <p class="text-slate-500 dark:text-slate-400 leading-relaxed">Hanya dapat melakukan Request ATK dan memantau status pengiriman permintaannya.</p>
+                            <p class="text-slate-500 dark:text-slate-400 leading-relaxed">Hanya dapat melakukan Request ATK (dengan pencarian & pratinjau foto produk) dan memantau status pengiriman.</p>
                         </div>
                     </div>
 
@@ -1243,22 +1257,22 @@
 
     <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-pastel-slateCard/95 backdrop-blur-md border-t border-pastel-grey dark:border-pastel-slateBorder px-2 py-1.5 flex items-center justify-around shadow-lg"></nav>
 
-    </div>
+    </div><!-- END OF AUTHENTICATED APP SHELL -->
 
     <script>
         // =========================================================================
-        // 1. KONFIGURASI URL WEB APP GOOGLE APPS SCRIPT (/exec)
+        // 1. KONFIGURASI KONEKSI GOOGLE APPS SCRIPT & SPREADSHEET
         // =========================================================================
-        // TEMPEL URL WEB APP (/exec) GOOGLE APPS SCRIPT ANDA DI BARIS BAWAH INI:
+        // GANTI URL DI BAWAH INI DENGAN URL WEB APP (/exec) DARI APPS SCRIPT ANDA:
         const GAS_API_URL = 'https://script.google.com/a/macros/nusantara.technology/s/AKfycbwh9CshnKWY5SyTROqobyLu__P06VcPtn3BXw6uRdoyC7HoHuLqd0ESiaWVSJnwwE6vwQ/exec';
 
-        const IS_NATIVE_GAS = (typeof google !== 'undefined' && google.script && google.script.run);
-        const IS_API_CONFIGURED = (GAS_API_URL && !GAS_API_URL.includes('GANTI_DENGAN_ID'));
-        const IS_GAS_ENV = IS_NATIVE_GAS || IS_API_CONFIGURED;
-        const STORAGE_KEY = 'atk_flow_pro_gas_v3';
+        const HAS_NATIVE_GAS = (typeof google !== 'undefined' && google.script && google.script.run);
+        const HAS_REMOTE_API = (typeof GAS_API_URL === 'string' && GAS_API_URL.startsWith('https://script.google.com/a/macros/nusantara.technology/s/') && !GAS_API_URL.includes('AKfycbwh9CshnKWY5SyTROqobyLu__P06VcPtn3BXw6uRdoyC7HoHuLqd0ESiaWVSJnwwE6vwQ'));
+        const IS_GAS_ENV = HAS_NATIVE_GAS || HAS_REMOTE_API;
+        const STORAGE_KEY = 'atk_flow_pro_gas_v4';
 
         async function callGasApi(action, payload = {}) {
-            if (IS_NATIVE_GAS) {
+            if (HAS_NATIVE_GAS) {
                 return new Promise((resolve, reject) => {
                     const runner = google.script.run
                         .withSuccessHandler(resolve)
@@ -1279,33 +1293,23 @@
                         case 'updateUserAccessGAS': runner.updateUserAccessGAS(payload.userId, payload.role, payload.granted); break;
                         case 'editUserGAS': runner.editUserGAS(payload.userObj); break;
                         case 'deleteUserGAS': runner.deleteUserGAS(payload.userId); break;
-                        default: reject(new Error('Unknown GAS action: ' + action));
+                        default: reject(new Error('Action tidak dikenali: ' + action));
                     }
                 });
             }
 
-            if (IS_API_CONFIGURED) {
-                if (action === 'getInitialData') {
-                    const res = await fetch(`${GAS_API_URL}?api=1&t=${Date.now()}`, {
-                        method: 'GET',
-                        redirect: 'follow'
-                    });
-                    const json = await res.json();
-                    if (json.status === 'error') throw new Error(json.message);
-                    return json.data;
-                }
-
-                const res = await fetch(GAS_API_URL, {
+            if (HAS_REMOTE_API) {
+                const response = await fetch(GAS_API_URL, {
                     method: 'POST',
-                    redirect: 'follow',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({ action, payload })
                 });
-                const json = await res.json();
-                if (json.status === 'error') throw new Error(json.message);
+                const json = await response.json();
+                if (json.status === 'error') {
+                    throw new Error(json.message || 'Gagal sinkronisasi dengan Google Apps Script.');
+                }
                 return json.data;
             }
-
             return null;
         }
 
@@ -1313,7 +1317,14 @@
         // 2. INITIAL STATE, LOCAL STORAGE & DATA BOOTSTRAPPING
         // =========================================================================
         let currentCompressedProofBase64 = null;
+        let newItemPhotoBase64 = null;
+        let editItemPhotoBase64 = null;
+        let editItemPhotoRemoved = false;
         let isSyncingInitial = false;
+
+        function getDefaultItemPlaceholder(code = 'ATK') {
+            return `https://placehold.co/240x240/E5EEF5/4A6B82?text=${encodeURIComponent(code)}`;
+        }
 
         function getDefaultState() {
             const today = new Date().toISOString().split('T')[0];
@@ -1322,29 +1333,25 @@
                 activeUserId: null,
                 activeTab: 'monitoring',
                 sidebarCollapsed: false,
-                lastRequestId: 'req-101',
+                lastRequestId: null,
                 items: [
-                    { id: 'i1', code: 'ATK-001', name: 'Kertas HVS A4 80gsm', category: 'Kertas & Buku', unit: 'Rim', stock: 35, minStock: 10 },
-                    { id: 'i2', code: 'ATK-002', name: 'Pulpen Gel Hitam 0.5mm', category: 'Alat Tulis', unit: 'Box', stock: 18, minStock: 5 },
-                    { id: 'i3', code: 'ATK-003', name: 'Spidol Whiteboard Hitam', category: 'Alat Tulis', unit: 'Pcs', stock: 8, minStock: 10 },
-                    { id: 'i4', code: 'ATK-004', name: 'Binder Clip No. 200', category: 'Perlengkapan Arsip', unit: 'Box', stock: 22, minStock: 6 },
-                    { id: 'i5', code: 'ATK-005', name: 'Map Plastik L Clear', category: 'Perlengkapan Arsip', unit: 'Pack', stock: 14, minStock: 5 },
-                    { id: 'i6', code: 'ATK-006', name: 'Tinta Printer Epson 003 Black', category: 'Tinta & Toner', unit: 'Botol', stock: 4, minStock: 5 }
+                    { id: 'i1', code: 'ATK-001', name: 'Kertas HVS A4 80gsm', category: 'Kertas & Buku', unit: 'Rim', stock: 35, minStock: 10, photoUrl: '' },
+                    { id: 'i2', code: 'ATK-002', name: 'Pulpen Gel Hitam 0.5mm', category: 'Alat Tulis', unit: 'Box', stock: 18, minStock: 5, photoUrl: '' },
+                    { id: 'i3', code: 'ATK-003', name: 'Spidol Whiteboard Hitam', category: 'Alat Tulis', unit: 'Pcs', stock: 8, minStock: 10, photoUrl: '' },
+                    { id: 'i4', code: 'ATK-004', name: 'Binder Clip No. 200', category: 'Perlengkapan Arsip', unit: 'Box', stock: 22, minStock: 6, photoUrl: '' },
+                    { id: 'i5', code: 'ATK-005', name: 'Map Plastik L Clear', category: 'Perlengkapan Arsip', unit: 'Pack', stock: 14, minStock: 5, photoUrl: '' },
+                    { id: 'i6', code: 'ATK-006', name: 'Tinta Printer Epson 003 Black', category: 'Tinta & Toner', unit: 'Botol', stock: 4, minStock: 5, photoUrl: '' }
                 ],
                 categories: ['Kertas & Buku', 'Alat Tulis', 'Perlengkapan Arsip', 'Tinta & Toner', 'Lainnya'],
                 transactions: [
                     { id: 'tx-1', date: today, itemId: 'i1', itemName: 'Kertas HVS A4 80gsm', type: 'IN', qtyIn: 35, qtyOut: 0, balanceAfter: 35, notes: 'Stok Awal Sistem', proofPhoto: null },
-                    { id: 'tx-2', date: today, itemId: 'i2', itemName: 'Pulpen Gel Hitam 0.5mm', type: 'IN', qtyIn: 18, qtyOut: 0, balanceAfter: 18, notes: 'Stok Awal Sistem', proofPhoto: null },
-                    { id: 'tx-3', date: today, itemId: 'i3', itemName: 'Spidol Whiteboard Hitam', type: 'IN', qtyIn: 8, qtyOut: 0, balanceAfter: 8, notes: 'Stok Awal Sistem', proofPhoto: null }
+                    { id: 'tx-2', date: today, itemId: 'i2', itemName: 'Pulpen Gel Hitam 0.5mm', type: 'IN', qtyIn: 18, qtyOut: 0, balanceAfter: 18, notes: 'Stok Awal Sistem', proofPhoto: null }
                 ],
-                requests: [
-                    { id: 'req-101', date: today, requester: 'Andi Pratama (Marketing)', userId: 'u3', itemId: 'i3', itemName: 'Spidol Whiteboard Hitam', qty: 3, notes: 'Kebutuhan ruang meeting lantai 2', status: 'PENDING', deliveredBy: null, deliveredAt: null, proofPhoto: null, deliveryNote: '' }
-                ],
+                requests: [],
                 users: [
                     { id: 'u1', name: 'Budi Santoso', dept: 'General Affairs (GA)', role: 'ADMIN', wa: '6281234567801', granted: true, pin: '1234' },
                     { id: 'u2', name: 'Siti Aminah', dept: 'Logistik & Gudang', role: 'PETUGAS', wa: '6281234567802', granted: true, pin: '1234' },
-                    { id: 'u3', name: 'Andi Pratama', dept: 'Marketing', role: 'USER', wa: '6281234567803', granted: true, pin: '1234' },
-                    { id: 'u4', name: 'Rina Marlina', dept: 'HRD & Legal', role: 'USER', wa: '6281234567804', granted: false, pin: '1234' }
+                    { id: 'u3', name: 'Andi Pratama', dept: 'Marketing', role: 'USER', wa: '6281234567803', granted: true, pin: '1234' }
                 ],
                 notifications: []
             };
@@ -1358,15 +1365,15 @@
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     appState = { ...getDefaultState(), ...parsed };
-                    if (!Array.isArray(appState.users) || appState.users.length === 0) {
-                        appState.users = getDefaultState().users;
-                    }
-                    // Bersihkan notifikasi template bawaan jika masih tersimpan di cache browser
                     if (Array.isArray(appState.notifications)) {
                         appState.notifications = appState.notifications.filter(n => n.id !== 'n-1');
                     }
+                    if (!Array.isArray(appState.users) || appState.users.length === 0) {
+                        appState.users = getDefaultState().users;
+                    }
                 }
             } catch (e) {
+                console.warn('localStorage dibatasi, menggunakan memori sesi:', e);
                 appState = getDefaultState();
             }
         }
@@ -1374,7 +1381,9 @@
         function saveLocalState() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-            } catch (e) {}
+            } catch (e) {
+                console.warn('Gagal menyimpan ke localStorage:', e);
+            }
         }
 
         function setSyncLoading(show, text = 'Menyinkronkan ke Google Spreadsheet...') {
@@ -1404,38 +1413,48 @@
             }
         }
 
-        function bootstrapData() {
-            if (!IS_GAS_ENV) return;
+        function bootstrapData(showFeedback = false) {
+            if (!IS_GAS_ENV) {
+                if (showFeedback) {
+                    showToast('URL API Belum Diatur', 'Isi GAS_API_URL dengan link Web App /exec Google Apps Script Anda.', 'error');
+                }
+                return;
+            }
             isSyncingInitial = true;
             renderLoginScreen();
+            if (showFeedback) setSyncLoading(true, 'Mengambil data terbaru dari Google Spreadsheet...');
+
             callGasApi('getInitialData')
                 .then((data) => {
                     isSyncingInitial = false;
+                    if (showFeedback) setSyncLoading(false);
                     if (data) {
                         if (Array.isArray(data.items) && data.items.length > 0) appState.items = data.items;
                         if (Array.isArray(data.transactions)) appState.transactions = data.transactions;
-                        if (Array.isArray(data.requests)) {
-                            appState.requests = data.requests;
-                            // Hapus notifikasi yang merujuk ke request yang sudah tidak ada di Spreadsheet
-                            appState.notifications = (appState.notifications || []).filter(n =>
-                                !n.requestId || data.requests.some(r => r.id === n.requestId)
-                            );
-                        }
+                        if (Array.isArray(data.requests)) appState.requests = data.requests;
                         if (Array.isArray(data.users) && data.users.length > 0) appState.users = data.users;
                         if (Array.isArray(data.categories) && data.categories.length > 0) appState.categories = data.categories;
+                        appState.notifications = (appState.notifications || []).filter(n => n.id !== 'n-1');
                         saveLocalState();
                         renderAll();
+                        if (showFeedback) {
+                            showToast('Sinkronisasi Berhasil', 'Data terbaru dari Google Spreadsheet berhasil dimuat.', 'success');
+                        }
                     }
                 })
                 .catch((err) => {
                     isSyncingInitial = false;
                     renderLoginScreen();
+                    if (showFeedback) setSyncLoading(false);
                     console.warn('Gagal sinkronisasi awal dari Spreadsheet:', err);
+                    if (showFeedback) {
+                        showToast('Gagal Sinkronisasi', err.message || 'Pastikan deployment Apps Script diakses "Siapa saja".', 'error');
+                    }
                 });
         }
 
         // =========================================================================
-        // 3. THEME, SIDEBAR & AUTHENTICATION
+        // 3. THEME, SIDEBAR & AUTHENTICATION (LOGIN, LOGOUT, REGISTER)
         // =========================================================================
         function initTheme() {
             const saved = localStorage.getItem('atk_theme');
@@ -1510,15 +1529,16 @@
             const loginForm = document.getElementById('login-form');
             const regForm = document.getElementById('register-form');
             const errBox = document.getElementById('login-error-box');
-            const regRes = document.getElementById('register-wa-result');
+            const waResult = document.getElementById('register-wa-result');
             if (errBox) errBox.classList.add('hidden');
-            if (regRes) regRes.classList.add('hidden');
             if (mode === 'register') {
                 loginForm?.classList.add('hidden');
                 regForm?.classList.remove('hidden');
+                if (waResult) waResult.classList.add('hidden');
             } else {
                 regForm?.classList.add('hidden');
                 loginForm?.classList.remove('hidden');
+                renderLoginScreen();
             }
         }
 
@@ -1526,16 +1546,18 @@
             const select = document.getElementById('login-user-select');
             if (!select) return;
             const currentVal = select.value;
-            const placeholderLabel = isSyncingInitial
+
+            const placeholderText = isSyncingInitial
                 ? 'Memuat daftar pengguna dari Spreadsheet...'
                 : '-- Pilih Akun Pengguna --';
 
-            const optionsHtml = appState.users.map(u => {
+            const userOptions = appState.users.map(u => {
                 const statusTag = u.granted ? '' : ' • [Menunggu Approval]';
                 return `<option value="${u.id}">${u.name} — [${u.role}] (${u.dept})${statusTag}</option>`;
             }).join('');
 
-            select.innerHTML = `<option value="" disabled ${!currentVal ? 'selected' : ''}>${placeholderLabel}</option>` + optionsHtml;
+            select.innerHTML = `<option value="">${placeholderText}</option>${userOptions}`;
+
             if (currentVal && appState.users.some(u => u.id === currentVal)) {
                 select.value = currentVal;
             } else {
@@ -1551,7 +1573,7 @@
             const errText = document.getElementById('login-error-text');
 
             if (!userId) {
-                if (errText) errText.textContent = 'Silakan pilih akun pengguna terlebih dahulu atau klik "Daftar Akun Baru".';
+                if (errText) errText.textContent = 'Silakan pilih akun pengguna terlebih dahulu atau klik Daftar Akun Baru jika nama Anda belum terdaftar.';
                 errBox?.classList.remove('hidden');
                 return;
             }
@@ -1664,7 +1686,7 @@
             { id: 'monitoring', label: 'Monitoring', sub: 'Sisa stock, pemasukkan (In), dan pengeluaran (Out)', icon: 'ph-chart-line-up', roles: ['ADMIN', 'PETUGAS'] },
             { id: 'delivery', label: 'Delivery Item', sub: 'Proses permintaan ATK & upload bukti foto penyerahan', icon: 'ph-truck', roles: ['ADMIN', 'PETUGAS'] },
             { id: 'request', label: 'Request ATK', sub: 'Ajukan permintaan alat tulis kantor', icon: 'ph-note-pencil', roles: ['ADMIN', 'USER'] },
-            { id: 'master', label: 'Master & In', sub: 'Kelola jenis item, kategori, dan input stok masuk', icon: 'ph-package', roles: ['ADMIN'] },
+            { id: 'master', label: 'Master & In', sub: 'Kelola jenis item, foto produk, kategori, dan stok masuk', icon: 'ph-package', roles: ['ADMIN'] },
             { id: 'users', label: 'Access Granted', sub: 'Atur role pengguna, PIN, dan izin akses aplikasi', icon: 'ph-shield-check', roles: ['ADMIN'] }
         ];
 
@@ -1840,11 +1862,18 @@
                     return { ...item, sumIn, sumOut, isLow };
                 });
 
-                sumTbody.innerHTML = itemStats.map(it => `
+                sumTbody.innerHTML = itemStats.map(it => {
+                    const thumbSrc = it.photoUrl || getDefaultItemPlaceholder(it.code);
+                    return `
                     <tr class="hover:bg-pastel-cream/50 dark:hover:bg-slate-800/40 transition">
                         <td class="py-3.5 px-5">
-                            <span class="font-mono text-[11px] font-bold text-pastel-darkBlue dark:text-pastel-blue block">${it.code}</span>
-                            <span class="font-bold text-slate-800 dark:text-white">${it.name}</span>
+                            <div class="flex items-center gap-3">
+                                <img src="${thumbSrc}" onerror="this.src='${getDefaultItemPlaceholder(it.code)}'" onclick="openItemPhotoViewer('${it.id}')" alt="${it.name}" class="w-10 h-10 rounded-xl object-cover border border-pastel-grey dark:border-pastel-slateBorder shrink-0 cursor-zoom-in bg-white">
+                                <div>
+                                    <span class="font-mono text-[11px] font-bold text-pastel-darkBlue dark:text-pastel-blue block">${it.code}</span>
+                                    <span class="font-bold text-slate-800 dark:text-white">${it.name}</span>
+                                </div>
+                            </div>
                         </td>
                         <td class="py-3.5 px-4 text-xs text-slate-500">${it.category}</td>
                         <td class="py-3.5 px-4 text-right font-semibold text-emerald-600 dark:text-emerald-400">+${it.sumIn}</td>
@@ -1856,14 +1885,19 @@
                             </span>
                         </td>
                     </tr>
-                `).join('');
+                `}).join('');
 
-                sumCards.innerHTML = itemStats.map(it => `
+                sumCards.innerHTML = itemStats.map(it => {
+                    const thumbSrc = it.photoUrl || getDefaultItemPlaceholder(it.code);
+                    return `
                     <div class="p-4 space-y-2 text-xs">
-                        <div class="flex items-start justify-between gap-2">
-                            <div>
-                                <span class="font-mono font-bold text-pastel-darkBlue dark:text-pastel-blue">${it.code} • ${it.category}</span>
-                                <h4 class="font-bold text-sm text-slate-800 dark:text-white">${it.name}</h4>
+                        <div class="flex items-start justify-between gap-2.5">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <img src="${thumbSrc}" onerror="this.src='${getDefaultItemPlaceholder(it.code)}'" onclick="openItemPhotoViewer('${it.id}')" alt="${it.name}" class="w-11 h-11 rounded-xl object-cover border border-pastel-grey dark:border-pastel-slateBorder shrink-0 cursor-zoom-in bg-white">
+                                <div class="min-w-0">
+                                    <span class="font-mono font-bold text-pastel-darkBlue dark:text-pastel-blue block truncate">${it.code} • ${it.category}</span>
+                                    <h4 class="font-bold text-sm text-slate-800 dark:text-white truncate">${it.name}</h4>
+                                </div>
                             </div>
                             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${it.isLow ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">
                                 ${it.isLow ? 'Menipis' : 'Aman'}
@@ -1875,7 +1909,7 @@
                             <div><span class="text-[10px] text-slate-400 block">Sisa</span><b class="text-slate-800 dark:text-white">${it.stock} ${it.unit}</b></div>
                         </div>
                     </div>
-                `).join('');
+                `}).join('');
             }
 
             const searchQ = (document.getElementById('monitoring-search')?.value || '').toLowerCase().trim();
@@ -2242,12 +2276,13 @@
                 return;
             }
 
+            const proofBase64Copy = currentCompressedProofBase64;
             const today = new Date().toISOString().split('T')[0];
             item.stock = Number(item.stock) - Number(req.qty);
             req.status = 'DELIVERED';
             req.deliveredBy = petugas ? petugas.name : 'Petugas';
             req.deliveredAt = today;
-            req.proofPhoto = currentCompressedProofBase64;
+            req.proofPhoto = proofBase64Copy;
             req.deliveryNote = deliveryNote;
 
             appState.transactions.unshift({
@@ -2260,7 +2295,7 @@
                 qtyOut: Number(req.qty),
                 balanceAfter: item.stock,
                 notes: `Delivery #${req.id.toUpperCase()} ke ${req.requester} (${deliveryNote})`,
-                proofPhoto: currentCompressedProofBase64
+                proofPhoto: proofBase64Copy
             });
 
             saveLocalState();
@@ -2272,7 +2307,7 @@
                 callGasApi('processDeliveryGAS', {
                     reqId: req.id,
                     petugasName: petugas ? petugas.name : 'Petugas',
-                    proofBase64: currentCompressedProofBase64,
+                    proofBase64: proofBase64Copy,
                     deliveryNote
                 })
                     .then((data) => {
@@ -2296,6 +2331,7 @@
         }
 
         function openProofViewer(id, sourceType) {
+            let titleText = 'Bukti Foto Penyerahan ATK';
             let photo = '';
             let itemInfo = '-';
             let petugasInfo = '-';
@@ -2308,6 +2344,14 @@
                 itemInfo = `${req.itemName} (${req.qty})`;
                 petugasInfo = `${req.deliveredAt || '-'} • ${req.deliveredBy || '-'}`;
                 notesInfo = `${req.requester} — ${req.deliveryNote || '-'}`;
+            } else if (sourceType === 'item') {
+                const item = appState.items.find(i => i.id === id);
+                if (!item) return;
+                titleText = 'Preview Foto Produk ATK';
+                photo = item.photoUrl || getDefaultItemPlaceholder(item.code);
+                itemInfo = `${item.code} • ${item.name}`;
+                petugasInfo = `Kategori: ${item.category}`;
+                notesInfo = `Sisa Stok Tersedia: ${item.stock} ${item.unit} (Stok Min: ${item.minStock} ${item.unit})`;
             } else {
                 const tx = appState.transactions.find(t => t.id === id);
                 if (!tx || !tx.proofPhoto) return;
@@ -2317,6 +2361,8 @@
                 notesInfo = tx.notes;
             }
 
+            const titleEl = document.getElementById('proof-viewer-title');
+            if (titleEl) titleEl.textContent = titleText;
             document.getElementById('proof-viewer-img').src = photo;
             document.getElementById('proof-viewer-item').textContent = itemInfo;
             document.getElementById('proof-viewer-petugas').textContent = petugasInfo;
@@ -2327,6 +2373,17 @@
             modal.classList.add('flex');
         }
 
+        function openItemPhotoViewer(itemId) {
+            openProofViewer(itemId, 'item');
+        }
+
+        function openSelectedRequestItemZoom() {
+            const sel = document.getElementById('req-item-select');
+            if (sel && sel.value) {
+                openProofViewer(sel.value, 'item');
+            }
+        }
+
         function closeProofViewer() {
             const modal = document.getElementById('proof-viewer-modal');
             modal.classList.add('hidden');
@@ -2334,19 +2391,64 @@
         }
 
         // =========================================================================
-        // 7. REQUEST ATK TAB + WHATSAPP NOTIFICATION
+        // 7. REQUEST ATK TAB (Searchable + Pratinjau Foto Produk)
         // =========================================================================
+        function filterRequestItemOptions() {
+            const searchInp = document.getElementById('req-item-search');
+            const clearBtn = document.getElementById('req-item-search-clear');
+            const itemSel = document.getElementById('req-item-select');
+            const matchCountEl = document.getElementById('req-item-match-count');
+            if (!itemSel) return;
+
+            const keyword = (searchInp ? searchInp.value : '').toLowerCase().trim();
+            if (clearBtn) {
+                clearBtn.classList.toggle('hidden', keyword.length === 0);
+            }
+
+            const prevSelected = itemSel.value;
+            const filteredItems = appState.items.filter(i => {
+                if (!keyword) return true;
+                const haystack = `${i.code} ${i.name} ${i.category}`.toLowerCase();
+                return haystack.includes(keyword);
+            });
+
+            if (filteredItems.length === 0) {
+                itemSel.innerHTML = `<option value="" disabled selected>-- Item tidak ditemukan untuk "${searchInp.value}" --</option>`;
+                if (matchCountEl) matchCountEl.textContent = '0 item cocok';
+            } else {
+                itemSel.innerHTML = filteredItems
+                    .map(i => `<option value="${i.id}">${i.code} - ${i.name} (Stok: ${i.stock} ${i.unit})</option>`)
+                    .join('');
+                if (prevSelected && filteredItems.some(i => i.id === prevSelected)) {
+                    itemSel.value = prevSelected;
+                }
+                if (matchCountEl) {
+                    matchCountEl.textContent = keyword ? `${filteredItems.length} item ditemukan` : `${filteredItems.length} item tersedia`;
+                }
+            }
+            updateRequestStockHint();
+        }
+
+        function clearRequestItemSearch() {
+            const searchInp = document.getElementById('req-item-search');
+            if (searchInp) {
+                searchInp.value = '';
+                searchInp.focus();
+            }
+            filterRequestItemOptions();
+        }
+
         function renderRequestTab() {
             const activeUser = getActiveUser();
             const reqInput = document.getElementById('req-requester');
-            if (reqInput && activeUser && !reqInput.value) {
+            if (reqInput && activeUser) {
                 reqInput.value = `${activeUser.name} (${activeUser.dept})`;
             }
 
             filterRequestItemOptions();
 
             const myReqs = activeUser && activeUser.role === 'USER'
-                ? appState.requests.filter(r => r.userId === activeUser.id || (r.requester || '').includes(activeUser.name))
+                ? appState.requests.filter(r => r.userId === activeUser.id)
                 : appState.requests;
 
             const tbody = document.getElementById('user-requests-tbody');
@@ -2365,13 +2467,11 @@
                     <td class="py-3.5 px-4 font-bold text-slate-800 dark:text-white">${r.itemName}</td>
                     <td class="py-3.5 px-4 text-right font-extrabold">${r.qty}</td>
                     <td class="py-3.5 px-4">
-                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${r.status === 'PENDING' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
-                            ${r.status}
-                        </span>
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${r.status === 'PENDING' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${r.status}</span>
                     </td>
                     <td class="py-3.5 px-5 text-right">
-                        <button onclick="openWaModalForRequest('${r.id}')" class="px-3 py-1.5 rounded-xl bg-[#25D366]/15 hover:bg-[#25D366]/25 text-[#179c49] dark:text-[#25D366] text-xs font-bold inline-flex items-center gap-1 transition">
-                            <i class="ph-fill ph-whatsapp-logo"></i> Alert WA
+                        <button onclick="openWaModalForRequest('${r.id}')" class="px-3 py-1.5 rounded-xl bg-[#25D366]/15 hover:bg-[#25D366]/25 text-[#15803d] dark:text-[#25D366] text-xs font-bold inline-flex items-center gap-1 transition">
+                            <i class="ph-fill ph-whatsapp-logo"></i> Kirim WA
                         </button>
                     </td>
                 </tr>
@@ -2385,54 +2485,10 @@
                     </div>
                     <div class="flex items-center justify-between">
                         <h4 class="font-bold text-sm text-slate-800 dark:text-white">${r.itemName} (Qty: ${r.qty})</h4>
-                        <button onclick="openWaModalForRequest('${r.id}')" class="px-3 py-1.5 rounded-xl bg-[#25D366] text-white font-bold flex items-center gap-1">
-                            <i class="ph-fill ph-whatsapp-logo"></i> WA
-                        </button>
+                        <button onclick="openWaModalForRequest('${r.id}')" class="px-2.5 py-1 rounded-lg bg-[#25D366] text-white font-bold inline-flex items-center gap-1"><i class="ph-fill ph-whatsapp-logo"></i> WA</button>
                     </div>
                 </div>
             `).join('');
-        }
-
-        function filterRequestItemOptions() {
-            const itemSel = document.getElementById('req-item-select');
-            const searchInput = document.getElementById('req-item-search');
-            const clearBtn = document.getElementById('req-item-search-clear');
-            const matchCountEl = document.getElementById('req-item-match-count');
-            if (!itemSel) return;
-
-            const query = (searchInput?.value || '').toLowerCase().trim();
-            if (clearBtn) clearBtn.classList.toggle('hidden', !query);
-
-            const prev = itemSel.value;
-            const filteredItems = appState.items.filter(i => {
-                if (!query) return true;
-                return (i.code || '').toLowerCase().includes(query)
-                    || (i.name || '').toLowerCase().includes(query)
-                    || (i.category || '').toLowerCase().includes(query);
-            });
-
-            if (matchCountEl) {
-                matchCountEl.textContent = query ? `${filteredItems.length} item ditemukan` : `${appState.items.length} item tersedia`;
-            }
-
-            if (filteredItems.length === 0) {
-                itemSel.innerHTML = `<option value="" disabled selected>-- Item "${searchInput.value}" tidak ditemukan --</option>`;
-            } else {
-                itemSel.innerHTML = filteredItems.map(i => `<option value="${i.id}">${i.code} - ${i.name} [${i.category}] (Stok: ${i.stock} ${i.unit})</option>`).join('');
-                if (prev && filteredItems.some(i => i.id === prev)) {
-                    itemSel.value = prev;
-                }
-            }
-            updateRequestStockHint();
-        }
-
-        function clearRequestItemSearch() {
-            const searchInput = document.getElementById('req-item-search');
-            if (searchInput) {
-                searchInput.value = '';
-                searchInput.focus();
-            }
-            filterRequestItemOptions();
         }
 
         function updateRequestStockHint() {
@@ -2441,6 +2497,31 @@
             if (!sel || !hint) return;
             const item = appState.items.find(i => i.id === sel.value);
             hint.textContent = item ? `Sisa stok tersedia: ${item.stock} ${item.unit}` : 'Sisa stok tersedia: -';
+
+            const imgEl = document.getElementById('req-item-preview-img');
+            const codeEl = document.getElementById('req-item-preview-code');
+            const catEl = document.getElementById('req-item-preview-cat');
+            const nameEl = document.getElementById('req-item-preview-name');
+            const subEl = document.getElementById('req-item-preview-hint');
+
+            if (item) {
+                if (imgEl) {
+                    imgEl.src = item.photoUrl || getDefaultItemPlaceholder(item.code);
+                    imgEl.onerror = () => { imgEl.src = getDefaultItemPlaceholder(item.code); };
+                }
+                if (codeEl) codeEl.textContent = item.code;
+                if (catEl) catEl.textContent = item.category;
+                if (nameEl) nameEl.textContent = item.name;
+                if (subEl) subEl.textContent = item.photoUrl
+                    ? 'Klik foto untuk memperbesar pratinjau produk'
+                    : 'Belum ada foto produk • Stok: ' + item.stock + ' ' + item.unit;
+            } else {
+                if (imgEl) imgEl.src = getDefaultItemPlaceholder('ATK');
+                if (codeEl) codeEl.textContent = '-';
+                if (catEl) catEl.textContent = '-';
+                if (nameEl) nameEl.textContent = 'Item tidak tersedia';
+                if (subEl) subEl.textContent = '-';
+            }
         }
 
         function handleCreateRequest(e) {
@@ -2451,7 +2532,10 @@
             const notes = document.getElementById('req-notes').value.trim();
             const item = appState.items.find(i => i.id === itemId);
             const activeUser = getActiveUser();
-            if (!item) return;
+            if (!item) {
+                showToast('Pilih Item ATK', 'Silakan pilih item ATK yang tersedia terlebih dahulu.', 'error');
+                return;
+            }
 
             const today = new Date().toISOString().split('T')[0];
             const newReq = {
@@ -2482,8 +2566,6 @@
             });
 
             document.getElementById('req-notes').value = '';
-            const reqSearchInput = document.getElementById('req-item-search');
-            if (reqSearchInput) reqSearchInput.value = '';
             saveLocalState();
             renderAll();
             showToast('Permintaan Terkirim', 'Notifikasi siap dikirim ke WhatsApp Admin & Petugas.', 'success');
@@ -2543,7 +2625,7 @@
         }
 
         // =========================================================================
-        // 8. MASTER ITEM, KATEGORI & STOK MASUK (IN) TAB
+        // 8. MASTER ITEM, FOTO PRODUK, KATEGORI & STOK MASUK (ADMIN)
         // =========================================================================
         let editingCategoryOldName = null;
 
@@ -2704,9 +2786,16 @@
             const cards = document.getElementById('master-items-cards');
             if (!tbody || !cards) return;
 
-            tbody.innerHTML = appState.items.map(i => `
+            tbody.innerHTML = appState.items.map(i => {
+                const thumbSrc = i.photoUrl || getDefaultItemPlaceholder(i.code);
+                return `
                 <tr class="hover:bg-pastel-cream/50 dark:hover:bg-slate-800/40 transition">
-                    <td class="py-3.5 px-5 font-mono text-xs font-bold text-pastel-darkBlue dark:text-pastel-blue">${i.code}</td>
+                    <td class="py-3.5 px-5">
+                        <div class="flex items-center gap-2.5">
+                            <img src="${thumbSrc}" onerror="this.src='${getDefaultItemPlaceholder(i.code)}'" onclick="openItemPhotoViewer('${i.id}')" alt="${i.name}" class="w-10 h-10 rounded-xl object-cover border border-pastel-grey dark:border-pastel-slateBorder shrink-0 cursor-zoom-in bg-white">
+                            <span class="font-mono text-xs font-bold text-pastel-darkBlue dark:text-pastel-blue">${i.code}</span>
+                        </div>
+                    </td>
                     <td class="py-3.5 px-4 font-bold text-slate-800 dark:text-white">${i.name}</td>
                     <td class="py-3.5 px-4 text-xs text-slate-500">${i.category}</td>
                     <td class="py-3.5 px-4 text-xs">${i.unit}</td>
@@ -2723,14 +2812,19 @@
                         </div>
                     </td>
                 </tr>
-            `).join('');
+            `}).join('');
 
-            cards.innerHTML = appState.items.map(i => `
+            cards.innerHTML = appState.items.map(i => {
+                const thumbSrc = i.photoUrl || getDefaultItemPlaceholder(i.code);
+                return `
                 <div class="p-4 flex items-center justify-between gap-3 text-xs">
-                    <div>
-                        <span class="font-mono font-bold text-pastel-darkBlue dark:text-pastel-blue">${i.code} • ${i.category}</span>
-                        <h4 class="font-bold text-sm text-slate-800 dark:text-white">${i.name}</h4>
-                        <span class="text-slate-400">Stok: <b class="text-slate-700 dark:text-slate-200">${i.stock} ${i.unit}</b> (Min: ${i.minStock})</span>
+                    <div class="flex items-center gap-3 min-w-0">
+                        <img src="${thumbSrc}" onerror="this.src='${getDefaultItemPlaceholder(i.code)}'" onclick="openItemPhotoViewer('${i.id}')" alt="${i.name}" class="w-12 h-12 rounded-xl object-cover border border-pastel-grey dark:border-pastel-slateBorder shrink-0 cursor-zoom-in bg-white">
+                        <div class="min-w-0">
+                            <span class="font-mono font-bold text-pastel-darkBlue dark:text-pastel-blue block truncate">${i.code} • ${i.category}</span>
+                            <h4 class="font-bold text-sm text-slate-800 dark:text-white truncate">${i.name}</h4>
+                            <span class="text-slate-400">Stok: <b class="text-slate-700 dark:text-slate-200">${i.stock} ${i.unit}</b> (Min: ${i.minStock})</span>
+                        </div>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
                         <button onclick="openEditItemModal('${i.id}')" class="p-2 rounded-xl bg-pastel-blueLight/70 dark:bg-slate-800 text-pastel-darkBlue dark:text-pastel-blue" title="Edit Item">
@@ -2741,12 +2835,76 @@
                         </button>
                     </div>
                 </div>
-            `).join('');
+            `}).join('');
+        }
+
+        function handleItemPhotoSelect(event, mode) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const maxW = 800;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxW) {
+                        h = Math.round((h * maxW) / w);
+                        w = maxW;
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    const compressed = canvas.toDataURL('image/jpeg', 0.78);
+
+                    if (mode === 'new') {
+                        newItemPhotoBase64 = compressed;
+                        document.getElementById('new-item-photo-preview').src = compressed;
+                        document.getElementById('new-item-photo-name').textContent = `${file.name} (${w}x${h}px)`;
+                        document.getElementById('new-item-photo-clear')?.classList.remove('hidden');
+                    } else {
+                        editItemPhotoBase64 = compressed;
+                        editItemPhotoRemoved = false;
+                        document.getElementById('edit-item-photo-preview').src = compressed;
+                        document.getElementById('edit-item-photo-name').textContent = `${file.name} (${w}x${h}px)`;
+                        document.getElementById('edit-item-photo-clear')?.classList.remove('hidden');
+                    }
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearItemPhoto(mode) {
+            if (mode === 'new') {
+                newItemPhotoBase64 = null;
+                const inp = document.getElementById('new-item-photo-input');
+                if (inp) inp.value = '';
+                const prev = document.getElementById('new-item-photo-preview');
+                if (prev) prev.src = getDefaultItemPlaceholder('No Img');
+                const lbl = document.getElementById('new-item-photo-name');
+                if (lbl) lbl.textContent = 'Format JPG/PNG (Otomatis dikompres)';
+                document.getElementById('new-item-photo-clear')?.classList.add('hidden');
+            } else {
+                editItemPhotoBase64 = null;
+                editItemPhotoRemoved = true;
+                const inp = document.getElementById('edit-item-photo-input');
+                if (inp) inp.value = '';
+                const prev = document.getElementById('edit-item-photo-preview');
+                if (prev) prev.src = getDefaultItemPlaceholder('No Img');
+                const lbl = document.getElementById('edit-item-photo-name');
+                if (lbl) lbl.textContent = 'Foto produk dihapus';
+                document.getElementById('edit-item-photo-clear')?.classList.add('hidden');
+            }
         }
 
         function openEditItemModal(itemId) {
             const item = appState.items.find(x => x.id === itemId);
             if (!item) return;
+            editItemPhotoBase64 = null;
+            editItemPhotoRemoved = false;
+
             document.getElementById('edit-item-id').value = item.id;
             document.getElementById('edit-item-code').value = item.code;
             document.getElementById('edit-item-category').value = item.category;
@@ -2754,6 +2912,22 @@
             document.getElementById('edit-item-unit').value = item.unit;
             document.getElementById('edit-item-min').value = item.minStock;
             document.getElementById('edit-item-stock').value = item.stock;
+
+            const prevImg = document.getElementById('edit-item-photo-preview');
+            const nameLbl = document.getElementById('edit-item-photo-name');
+            const clearBtn = document.getElementById('edit-item-photo-clear');
+            const fileInp = document.getElementById('edit-item-photo-input');
+            if (fileInp) fileInp.value = '';
+
+            if (item.photoUrl) {
+                if (prevImg) prevImg.src = item.photoUrl;
+                if (nameLbl) nameLbl.textContent = 'Foto produk aktif tersimpan';
+                clearBtn?.classList.remove('hidden');
+            } else {
+                if (prevImg) prevImg.src = getDefaultItemPlaceholder(item.code);
+                if (nameLbl) nameLbl.textContent = 'Belum ada foto produk';
+                clearBtn?.classList.add('hidden');
+            }
 
             const modal = document.getElementById('edit-item-modal');
             modal.classList.remove('hidden');
@@ -2779,13 +2953,25 @@
             item.minStock = Number(document.getElementById('edit-item-min').value);
             item.stock = Number(document.getElementById('edit-item-stock').value);
 
+            if (editItemPhotoBase64) {
+                item.photoUrl = editItemPhotoBase64;
+            } else if (editItemPhotoRemoved) {
+                item.photoUrl = '';
+            }
+
+            const payloadItem = {
+                ...item,
+                photoBase64: editItemPhotoBase64 || null,
+                removePhoto: editItemPhotoRemoved
+            };
+
             saveLocalState();
             closeEditItemModal();
             renderAll();
 
             if (IS_GAS_ENV) {
-                setSyncLoading(true, 'Menyimpan perubahan item ke Google Spreadsheet...');
-                callGasApi('editMasterItemGAS', { itemObj: item })
+                setSyncLoading(true, 'Menyimpan perubahan item & foto ke Google Spreadsheet...');
+                callGasApi('editMasterItemGAS', { itemObj: payloadItem })
                     .then((data) => {
                         setSyncLoading(false);
                         if (data && Array.isArray(data.items)) {
@@ -2793,7 +2979,7 @@
                             saveLocalState();
                             renderAll();
                         }
-                        showToast('Item Diperbarui', `Data "${item.name}" tersinkron ke Spreadsheet.`, 'success');
+                        showToast('Item Diperbarui', `Data & foto "${item.name}" tersinkron ke Spreadsheet.`, 'success');
                     })
                     .catch((err) => {
                         setSyncLoading(false);
@@ -2813,8 +2999,18 @@
             const stock = Number(document.getElementById('item-initial-stock').value);
             const minStock = Number(document.getElementById('item-min-stock').value);
             const admin = getActiveUser();
+            const photoData = newItemPhotoBase64;
 
-            const newItem = { id: 'i-' + Date.now(), code, name, category, unit, stock, minStock };
+            const newItem = {
+                id: 'i-' + Date.now(),
+                code,
+                name,
+                category,
+                unit,
+                stock,
+                minStock,
+                photoUrl: photoData || ''
+            };
             appState.items.push(newItem);
 
             if (stock > 0) {
@@ -2834,12 +3030,32 @@
             }
 
             e.target.reset();
+            clearItemPhoto('new');
             saveLocalState();
             renderAll();
-            showToast('Item Ditambahkan', `${code} • ${name} berhasil ditambahkan ke daftar Master ATK.`, 'success');
 
             if (IS_GAS_ENV) {
-                callGasApi('addNewItemGAS', { item: newItem, picName: admin ? admin.name : 'Admin' });
+                setSyncLoading(true, 'Menyimpan item baru & foto produk ke Google Spreadsheet...');
+                callGasApi('addNewItemGAS', {
+                    item: { ...newItem, photoBase64: photoData || null },
+                    picName: admin ? admin.name : 'Admin'
+                })
+                    .then((data) => {
+                        setSyncLoading(false);
+                        if (data) {
+                            if (Array.isArray(data.items)) appState.items = data.items;
+                            if (Array.isArray(data.transactions)) appState.transactions = data.transactions;
+                            saveLocalState();
+                            renderAll();
+                        }
+                        showToast('Item Ditambahkan', `${code} • ${name} & foto produk tersimpan ke Spreadsheet.`, 'success');
+                    })
+                    .catch((err) => {
+                        setSyncLoading(false);
+                        showToast('Gagal Simpan Spreadsheet', err.message || 'Terjadi kesalahan saat menyimpan item.', 'error');
+                    });
+            } else {
+                showToast('Item Ditambahkan', `${code} • ${name} berhasil ditambahkan ke daftar Master ATK.`, 'success');
             }
         }
 
@@ -2869,10 +3085,26 @@
             document.getElementById('in-notes').value = '';
             saveLocalState();
             renderAll();
-            showToast('Stok Masuk Tercatat', `+${qty} ${item.unit} ${item.name} berhasil ditambahkan.`, 'success');
 
             if (IS_GAS_ENV) {
-                callGasApi('addStockInGAS', { payload: { itemId, qty, date, notes } });
+                setSyncLoading(true, 'Menyimpan stok masuk ke Google Spreadsheet...');
+                callGasApi('addStockInGAS', { payload: { itemId, qty, date, notes } })
+                    .then((data) => {
+                        setSyncLoading(false);
+                        if (data) {
+                            if (Array.isArray(data.items)) appState.items = data.items;
+                            if (Array.isArray(data.transactions)) appState.transactions = data.transactions;
+                            saveLocalState();
+                            renderAll();
+                        }
+                        showToast('Stok Masuk Tercatat', `+${qty} ${item.unit} ${item.name} tersinkron ke Spreadsheet.`, 'success');
+                    })
+                    .catch((err) => {
+                        setSyncLoading(false);
+                        showToast('Gagal Sync Spreadsheet', err.message || 'Terjadi kesalahan.', 'error');
+                    });
+            } else {
+                showToast('Stok Masuk Tercatat', `+${qty} ${item.unit} ${item.name} berhasil ditambahkan.`, 'success');
             }
         }
 
@@ -2887,7 +3119,7 @@
         }
 
         // =========================================================================
-        // 10. USER MANAGEMENT & ACCESS GRANTED TAB
+        // 9. USER MANAGEMENT & ACCESS GRANTED TAB (ADMIN)
         // =========================================================================
         function renderUsersTab() {
             const tbody = document.getElementById('users-tbody');
@@ -3038,35 +3270,50 @@
         function handleSaveEditUser(e) {
             e.preventDefault();
             const userId = document.getElementById('edit-user-id').value;
-            const u = appState.users.find(x => x.id === userId);
-            if (!u) return;
+            const user = appState.users.find(x => x.id === userId);
+            if (!user) return;
 
-            u.name = document.getElementById('edit-user-name').value.trim();
-            u.dept = document.getElementById('edit-user-dept').value.trim();
-            u.role = document.getElementById('edit-user-role').value;
-            u.wa = formatWaNumber(document.getElementById('edit-user-wa').value.trim());
-            u.pin = document.getElementById('edit-user-pin').value.trim();
+            user.name = document.getElementById('edit-user-name').value.trim();
+            user.dept = document.getElementById('edit-user-dept').value.trim();
+            user.role = document.getElementById('edit-user-role').value;
+            user.wa = formatWaNumber(document.getElementById('edit-user-wa').value.trim());
+            user.pin = document.getElementById('edit-user-pin').value.trim() || '1234';
 
             saveLocalState();
             closeEditUserModal();
             renderAll();
-            showToast('Profil Diperbarui', `Data akun "${u.name}" berhasil disimpan.`, 'success');
 
             if (IS_GAS_ENV) {
-                callGasApi('editUserGAS', { userObj: u });
+                setSyncLoading(true, 'Menyimpan perubahan akun ke Google Spreadsheet...');
+                callGasApi('editUserGAS', { userObj: user })
+                    .then((data) => {
+                        setSyncLoading(false);
+                        if (data && Array.isArray(data.users)) {
+                            appState.users = data.users;
+                            saveLocalState();
+                            renderAll();
+                        }
+                        showToast('Akun Diperbarui', `Data akun "${user.name}" tersimpan ke Spreadsheet.`, 'success');
+                    })
+                    .catch((err) => {
+                        setSyncLoading(false);
+                        showToast('Gagal Simpan Spreadsheet', err.message || 'Terjadi kesalahan saat memperbarui akun.', 'error');
+                    });
+            } else {
+                showToast('Akun Diperbarui', `Data akun "${user.name}" berhasil disimpan.`, 'success');
             }
         }
 
         function deleteUserAccount(userId) {
             const activeUser = getActiveUser();
             if (activeUser && activeUser.id === userId) {
-                showToast('Tidak Diizinkan', 'Anda tidak dapat menghapus akun yang sedang aktif login.', 'error');
+                showToast('Tidak Dapat Menghapus', 'Anda tidak dapat menghapus akun yang sedang digunakan untuk login.', 'error');
                 return;
             }
-            const target = appState.users.find(x => x.id === userId);
+            const target = appState.users.find(u => u.id === userId);
             if (!target) return;
 
-            appState.users = appState.users.filter(x => x.id !== userId);
+            appState.users = appState.users.filter(u => u.id !== userId);
             saveLocalState();
             renderAll();
             showToast('Akun Dihapus', `Akun "${target.name}" berhasil dihapus dari sistem.`, 'info');
@@ -3082,7 +3329,7 @@
             u.role = newRole;
             saveLocalState();
             renderAll();
-            showToast('Role Diperbarui', `Role ${u.name} diubah menjadi ${newRole}.`, 'info');
+            showToast('Role Diperbarui', `${u.name} sekarang memiliki role ${newRole}.`, 'success');
             if (IS_GAS_ENV) {
                 callGasApi('updateUserAccessGAS', { userId: u.id, role: u.role, granted: u.granted });
             }
@@ -3096,8 +3343,8 @@
             renderAll();
             showToast(
                 u.granted ? 'Access Granted' : 'Access Revoked',
-                `Izin akses untuk ${u.name} sekarang ${u.granted ? 'AKTIF' : 'DINONAKTIFKAN'}.`,
-                u.granted ? 'success' : 'error'
+                `Akses untuk ${u.name} telah ${u.granted ? 'diaktifkan' : 'dinonaktifkan'}.`,
+                u.granted ? 'success' : 'info'
             );
             if (IS_GAS_ENV) {
                 callGasApi('updateUserAccessGAS', { userId: u.id, role: u.role, granted: u.granted });
@@ -3108,12 +3355,33 @@
             try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
             appState = getDefaultState();
             renderAll();
-            showToast('Data Direset', 'Seluruh data lokal dikembalikan ke kondisi awal.', 'info');
+            if (IS_GAS_ENV) {
+                bootstrapData(true);
+            } else {
+                showToast('Cache Direset', 'Cache lokal berhasil dibersihkan.', 'info');
+            }
         }
 
         // =========================================================================
-        // 11. NOTIFICATIONS, MODAL & TOAST SYSTEM
+        // 10. NOTIFICATIONS & TOAST ALERTS
         // =========================================================================
+        function toggleNotifDropdown() {
+            const dd = document.getElementById('notif-dropdown');
+            dd?.classList.toggle('hidden');
+        }
+
+        function markAllNotifsRead() {
+            appState.notifications.forEach(n => n.read = true);
+            saveLocalState();
+            renderNotifications();
+        }
+
+        function clearAllNotifs() {
+            appState.notifications = [];
+            saveLocalState();
+            renderNotifications();
+        }
+
         function renderNotifications() {
             const unread = appState.notifications.filter(n => !n.read).length;
             const badge = document.getElementById('notif-badge');
@@ -3129,78 +3397,69 @@
             const list = document.getElementById('notif-list');
             if (!list) return;
             if (appState.notifications.length === 0) {
-                list.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">Belum ada notifikasi.</div>`;
+                list.innerHTML = `<div class="p-5 text-center text-xs text-slate-400">Tidak ada notifikasi.</div>`;
                 return;
             }
+
             list.innerHTML = appState.notifications.map(n => `
-                <div class="p-3.5 text-xs ${n.read ? 'opacity-70' : 'bg-pastel-blueLight/25 dark:bg-slate-800/70'}">
-                    <div class="flex items-center justify-between mb-0.5">
+                <div class="p-3.5 text-xs ${n.read ? 'opacity-65' : 'bg-pastel-blueLight/25 dark:bg-slate-800/60'}">
+                    <div class="flex items-center justify-between mb-1">
                         <span class="font-bold text-slate-800 dark:text-white">${n.title}</span>
                         <span class="text-[10px] text-slate-400">${n.time}</span>
                     </div>
-                    <p class="text-slate-600 dark:text-slate-300 leading-snug">${n.message}</p>
-                    ${n.requestId ? `<button onclick="openWaModalForRequest('${n.requestId}'); toggleNotifDropdown();" class="mt-1.5 text-[11px] font-bold text-[#179c49] dark:text-[#25D366] hover:underline flex items-center gap-1"><i class="ph-fill ph-whatsapp-logo"></i> Kirim WA Alert</button>` : ''}
+                    <p class="text-slate-600 dark:text-slate-300 leading-relaxed">${n.message}</p>
+                    ${n.requestId ? `<button onclick="openWaModalForRequest('${n.requestId}'); toggleNotifDropdown();" class="mt-2 text-[11px] font-bold text-[#15803d] dark:text-[#25D366] hover:underline inline-flex items-center gap-1"><i class="ph-fill ph-whatsapp-logo"></i> Kirim WA Alert</button>` : ''}
                 </div>
             `).join('');
-        }
-
-        function toggleNotifDropdown() {
-            document.getElementById('notif-dropdown')?.classList.toggle('hidden');
-        }
-
-        function markAllNotifsRead() {
-            appState.notifications.forEach(n => n.read = true);
-            saveLocalState();
-            renderNotifications();
-        }
-
-        function clearAllNotifs() {
-            appState.notifications = [];
-            saveLocalState();
-            renderNotifications();
-            showToast('Notifikasi Dibersihkan', 'Semua riwayat notifikasi telah dihapus.', 'info');
-        }
-
-        function openGasModal() {
-            const modal = document.getElementById('gas-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeGasModal() {
-            const modal = document.getElementById('gas-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
         }
 
         function showToast(title, message, type = 'info') {
             const container = document.getElementById('toast-container');
             if (!container) return;
             const colors = {
-                success: 'border-emerald-300 bg-white dark:bg-pastel-slateCard text-emerald-700 dark:text-emerald-300',
-                error: 'border-rose-300 bg-white dark:bg-pastel-slateCard text-rose-700 dark:text-rose-300',
+                success: 'border-emerald-300 bg-white dark:bg-pastel-slateCard text-emerald-700 dark:text-emerald-400',
+                error: 'border-rose-300 bg-white dark:bg-pastel-slateCard text-rose-700 dark:text-rose-400',
                 info: 'border-pastel-blue bg-white dark:bg-pastel-slateCard text-pastel-darkBlue dark:text-pastel-blueLight'
             };
-            const el = document.createElement('div');
-            el.className = `pointer-events-auto p-3.5 rounded-2xl border shadow-xl fade-in ${colors[type] || colors.info}`;
-            el.innerHTML = `
-                <div class="font-bold text-xs">${title}</div>
-                <div class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">${message}</div>
+            const icons = {
+                success: 'ph-check-circle',
+                error: 'ph-warning-circle',
+                info: 'ph-info'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto p-3.5 rounded-2xl border shadow-xl flex items-start gap-3 fade-in ${colors[type] || colors.info}`;
+            toast.innerHTML = `
+                <i class="ph-fill ${icons[type] || icons.info} text-xl shrink-0 mt-0.5"></i>
+                <div class="text-xs">
+                    <div class="font-extrabold text-slate-800 dark:text-white">${title}</div>
+                    <div class="text-slate-500 dark:text-slate-300 mt-0.5">${message}</div>
+                </div>
             `;
-            container.appendChild(el);
-            setTimeout(() => el.remove(), 4000);
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
         }
 
-        // =========================================================================
-        // 12. BOOT APPLICATION ON DOM READY
-        // =========================================================================
-        document.addEventListener('DOMContentLoaded', () => {
-            initTheme();
-            loadLocalState();
-            updateEnvIndicators();
-            renderAll();
-            bootstrapData();
+        document.addEventListener('click', (e) => {
+            const dd = document.getElementById('notif-dropdown');
+            const btn = document.getElementById('notif-bell-btn');
+            if (dd && btn && !dd.contains(e.target) && !btn.contains(e.target)) {
+                dd.classList.add('hidden');
+            }
         });
+
+        // =========================================================================
+        // 11. BOOTSTRAP ON LOAD
+        // =========================================================================
+        initTheme();
+        loadLocalState();
+        updateEnvIndicators();
+        renderAll();
+        bootstrapData(false);
     </script>
 </body>
 </html>
