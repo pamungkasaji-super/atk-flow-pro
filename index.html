@@ -294,11 +294,11 @@
                             <i class="ph-duotone ph-camera-plus text-2xl"></i>
                         </div>
                         <div>
-                            <span class="text-xs font-bold text-pastel-darkBlue dark:text-pastel-blueLight block">Ambil Foto Kamera / Pilih Galeri</span>
-                            <span class="text-[11px] text-slate-400">Format JPG, PNG, WEBP (Mendukung kamera HP langsung)</span>
+                            <span class="text-xs font-bold text-pastel-darkBlue dark:text-pastel-blueLight block">Pilih dari Galeri / Ambil Foto Kamera</span>
+                            <span class="text-[11px] text-slate-400">Format JPG, PNG, WEBP (Bisa pilih galeri atau kamera langsung)</span>
                         </div>
                     </label>
-                    <input type="file" id="del-photo-input" accept="image/*" capture="environment" onchange="handleDeliveryPhotoChange(event)" class="hidden">
+                    <input type="file" id="del-photo-input" accept="image/*" onchange="handleDeliveryPhotoChange(event)" class="hidden">
 
                     <div id="del-photo-preview-box" class="hidden relative rounded-2xl overflow-hidden border border-pastel-grey dark:border-pastel-slateBorder bg-slate-900">
                         <img id="del-photo-preview-img" src="" alt="Preview Bukti Penyerahan" class="w-full max-h-56 object-contain mx-auto">
