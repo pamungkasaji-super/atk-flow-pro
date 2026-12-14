@@ -1326,13 +1326,18 @@
         // =========================================================================
         // 1. KONFIGURASI KONEKSI GOOGLE APPS SCRIPT & SPREADSHEET
         // =========================================================================
-        // URL Web App (/exec) dari Google Apps Script Anda:
-        const GAS_API_URL = 'https://script.google.com/a/macros/nusantara.technology/s/AKfycbwh9CshnKWY5SyTROqobyLu__P06VcPtn3BXw6uRdoyC7HoHuLqd0ESiaWVSJnwwE6vwQ/exec';
+        // Menggunakan format URL publik standar (/macros/s/...) agar bebas dari blokir CORS Workspace
+        const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwh9CshnKWY5SyTROqobyLu__P06VcPtn3BXw6uRdoyC7HoHuLqd0ESiaWVSJnwwE6vwQ/exec';
 
         const HAS_NATIVE_GAS = (typeof google !== 'undefined' && google.script && google.script.run);
         const HAS_REMOTE_API = (typeof GAS_API_URL === 'string' && GAS_API_URL.startsWith('https://script.google.com/') && GAS_API_URL.endsWith('/exec') && !GAS_API_URL.includes('GANTI_DENGAN_ID'));
         const IS_GAS_ENV = HAS_NATIVE_GAS || HAS_REMOTE_API;
         const STORAGE_KEY = 'atk_flow_pro_gas_v4';
+
+        let isSyncingInitial = false;
+        let newItemPhotoBase64 = null;
+        let editItemPhotoBase64 = null;
+        let editItemPhotoRemoved = false;
 
         async function callGasApi(action, payload = {}) {
             if (HAS_NATIVE_GAS) {
@@ -1359,42 +1364,1025 @@
                         case 'deleteUserGAS': runner.deleteUserGAS(payload.userId); break;
                         default: reject(new Error('Action tidak dikenali: ' + action));
                     }
-// ... existing code ... -->
-            } else {
-                if (imgEl) imgEl.src = getDefaultItemPlaceholder('ATK');
-                if (codeEl) codeEl.textContent = '-';
-                if (catEl) catEl.textContent = '-';
-                if (nameEl) nameEl.textContent = 'Item tidak tersedia';
-                if (subEl) subEl.textContent = '-';
+                });
+            }
+
+            if (HAS_REMOTE_API) {
+                if (action === 'getInitialData') {
+                    const resp = await fetch(`${GAS_API_URL}?api=1&_t=${Date.now()}`, {
+                        method: 'GET',
+                        redirect: 'follow'
+                    });
+                    const json = await resp.json();
+                    if (json.status === 'error') throw new Error(json.message);
+                    return json.data;
+                } else {
+                    const resp = await fetch(GAS_API_URL, {
+                        method: 'POST',
+                        redirect: 'follow',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action, payload })
+                    });
+                    const json = await resp.json();
+                    if (json.status === 'error') throw new Error(json.message);
+                    return json.data;
+                }
+            }
+
+            throw new Error('Koneksi backend tidak terkonfigurasi.');
+        }
+
+        // =========================================================================
+        // 2. STATE APLIKASI & DEFAULT FALLBACK DATA
+        // =========================================================================
+        function getDefaultState() {
+            const today = new Date().toISOString().split('T')[0];
+            return {
+                activeTab: 'monitoring',
+                loggedInUserId: null,
+                sidebarHidden: false,
+                lastRequestId: null,
+                categories: ['Kertas & Buku', 'Alat Tulis', 'Perlengkapan Arsip', 'Tinta & Toner', 'Lainnya'],
+                items: [
+                    { id: 'i1', code: 'ATK-001', name: 'Kertas HVS A4 80gsm', category: 'Kertas & Buku', unit: 'Rim', stock: 35, minStock: 10, photoUrl: '' },
+                    { id: 'i2', code: 'ATK-002', name: 'Pulpen Gel Hitam 0.5mm', category: 'Alat Tulis', unit: 'Box', stock: 18, minStock: 5, photoUrl: '' },
+                    { id: 'i3', code: 'ATK-003', name: 'Spidol Whiteboard Hitam', category: 'Alat Tulis', unit: 'Pcs', stock: 8, minStock: 10, photoUrl: '' }
+                ],
+                transactions: [
+                    { id: 'tx-1', date: today, itemId: 'i1', itemName: 'Kertas HVS A4 80gsm', type: 'IN', qtyIn: 35, qtyOut: 0, balanceAfter: 35, notes: 'Stok Awal Sistem', proofPhoto: null }
+                ],
+                requests: [],
+                users: [
+                    { id: 'u1', name: 'Budi Santoso', dept: 'General Affairs (GA)', role: 'ADMIN', wa: '6281234567801', granted: true, pin: '1234' },
+                    { id: 'u2', name: 'Siti Aminah', dept: 'Logistik & Gudang', role: 'PETUGAS', wa: '6281234567802', granted: true, pin: '1234' },
+                    { id: 'u3', name: 'Andi Pratama', dept: 'Marketing', role: 'USER', wa: '6281234567803', granted: true, pin: '1234' }
+                ],
+                notifications: []
+            };
+        }
+
+        let appState = getDefaultState();
+
+        function loadLocalState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    appState = { ...getDefaultState(), ...parsed };
+                }
+            } catch (e) {
+                console.warn('Gagal membaca localStorage:', e);
             }
         }
 
-        let requestCartItems = [];
+        function saveLocalState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.warn('Gagal menyimpan localStorage:', e);
+            }
+        }
+
+        function setSyncLoading(show, text = 'Menyinkronkan ke Google Spreadsheet...') {
+            const ov = document.getElementById('sync-overlay');
+            const tx = document.getElementById('sync-overlay-text');
+            if (tx) tx.textContent = text;
+            if (ov) {
+                if (show) {
+                    ov.classList.remove('hidden');
+                    ov.classList.add('flex');
+                } else {
+                    ov.classList.add('hidden');
+                    ov.classList.remove('flex');
+                }
+            }
+        }
+
+        function updateEnvIndicators(connected = false, errorMsg = '') {
+            const dot = document.getElementById('env-dot');
+            const title = document.getElementById('env-title');
+            const sub = document.getElementById('env-subtitle');
+            const mob = document.getElementById('mobile-env-label');
+
+            if (connected) {
+                if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+                if (title) title.textContent = 'Google Sheets Terhubung';
+                if (sub) sub.textContent = 'Sinkronisasi Real-time Aktif';
+                if (mob) mob.textContent = 'Sheets Connected • Live';
+            } else if (errorMsg) {
+                if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+                if (title) title.textContent = 'Gagal Sync Spreadsheet';
+                if (sub) sub.textContent = errorMsg;
+                if (mob) mob.textContent = 'Offline / Sync Error';
+            } else {
+                if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse';
+                if (title) title.textContent = 'Menghubungkan Sheets...';
+                if (sub) sub.textContent = 'Memuat data dari server';
+                if (mob) mob.textContent = 'Connecting Sheets...';
+            }
+        }
+
+        async function bootstrapData(manual = false) {
+            if (!IS_GAS_ENV) {
+                updateEnvIndicators(false, 'URL API belum dikonfigurasi');
+                return;
+            }
+            isSyncingInitial = true;
+            renderLoginScreen();
+            if (manual) setSyncLoading(true, 'Mengambil data terbaru dari Google Spreadsheet...');
+
+            try {
+                const data = await callGasApi('getInitialData');
+                if (data) {
+                    if (Array.isArray(data.items) && data.items.length > 0) appState.items = data.items;
+                    if (Array.isArray(data.transactions)) appState.transactions = data.transactions;
+                    if (Array.isArray(data.requests)) appState.requests = data.requests;
+                    if (Array.isArray(data.users) && data.users.length > 0) appState.users = data.users;
+                    if (Array.isArray(data.categories) && data.categories.length > 0) appState.categories = data.categories;
+                    saveLocalState();
+                    updateEnvIndicators(true);
+                    if (manual) showToast('Sinkronisasi Berhasil', 'Data terbaru berhasil dimuat dari Google Spreadsheet.', 'success');
+                }
+            } catch (err) {
+                console.error('Bootstrap error:', err);
+                updateEnvIndicators(false, err.message || 'Cek izin deploy Apps Script');
+                if (manual) {
+                    showToast('Koneksi Backend Gagal', 'Pastikan Apps Script di-deploy untuk "Siapa saja (Anyone)".', 'error');
+                }
+            } finally {
+                isSyncingInitial = false;
+                setSyncLoading(false);
+                renderAll();
+            }
+        }
+
+        // =========================================================================
+        // 3. HELPER UMUM, TEMA & FORMATTER
+        // =========================================================================
+        function initTheme() {
+            const saved = localStorage.getItem('atk_theme');
+            const isDark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            document.documentElement.classList.toggle('dark', isDark);
+            updateThemeIcon(isDark);
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('atk_theme', isDark ? 'dark' : 'light');
+            updateThemeIcon(isDark);
+        }
+
+        function updateThemeIcon(isDark) {
+            const icon = document.getElementById('theme-icon');
+            if (icon) icon.className = isDark ? 'ph-bold ph-sun text-base sm:text-lg text-amber-400' : 'ph-bold ph-moon text-base sm:text-lg';
+        }
+
+        function formatWaNumber(raw) {
+            let num = String(raw || '').replace(/\D/g, '');
+            if (num.startsWith('0')) num = '62' + num.slice(1);
+            if (num && !num.startsWith('62')) num = '62' + num;
+            return num;
+        }
+
+        function getDefaultItemPlaceholder(label = 'ATK') {
+            return `https://placehold.co/160x160/E5EEF5/4A6B82?text=${encodeURIComponent(label)}`;
+        }
+
+        function getActiveUser() {
+            if (!appState.loggedInUserId) return null;
+            return appState.users.find(u => u.id === appState.loggedInUserId) || null;
+        }
+
+        // =========================================================================
+        // 4. AUTHENTICATION (LOGIN, LOGOUT & REGISTER)
+        // =========================================================================
+        function renderLoginScreen() {
+            const select = document.getElementById('login-user-select');
+            if (!select) return;
+            const prevVal = select.value;
+            const users = Array.isArray(appState.users) ? appState.users : [];
+
+            const placeholderText = isSyncingInitial && users.length === 0
+                ? 'Memuat daftar pengguna dari Spreadsheet...'
+                : '-- Pilih Akun Pengguna --';
+
+            const optionsHtml = users.map(u => {
+                const statusTag = u.granted ? '' : ' [Menunggu Approval]';
+                return `<option value="${u.id}">${u.name} — [${u.role}] (${u.dept})${statusTag}</option>`;
+            }).join('');
+
+            select.innerHTML = `<option value="">${placeholderText}</option>${optionsHtml}`;
+            if (prevVal && users.some(u => u.id === prevVal)) {
+                select.value = prevVal;
+            }
+        }
+
+        function toggleLoginPinVisibility() {
+            const inp = document.getElementById('login-pin-input');
+            const icon = document.getElementById('login-eye-icon');
+            if (!inp) return;
+            if (inp.type === 'password') {
+                inp.type = 'text';
+                if (icon) icon.className = 'ph ph-eye-slash text-base';
+            } else {
+                inp.type = 'password';
+                if (icon) icon.className = 'ph ph-eye text-base';
+            }
+        }
+
+        function toggleAuthMode(mode) {
+            const loginForm = document.getElementById('login-form');
+            const regForm = document.getElementById('register-form');
+            const errBox = document.getElementById('login-error-box');
+            if (errBox) errBox.classList.add('hidden');
+
+            if (mode === 'register') {
+                loginForm?.classList.add('hidden');
+                regForm?.classList.remove('hidden');
+            } else {
+                regForm?.classList.add('hidden');
+                loginForm?.classList.remove('hidden');
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const userId = document.getElementById('login-user-select').value;
+            const pin = document.getElementById('login-pin-input').value.trim();
+            const errBox = document.getElementById('login-error-box');
+            const errText = document.getElementById('login-error-text');
+
+            if (!userId) {
+                if (errText) errText.textContent = 'Silakan pilih akun pengguna terlebih dahulu atau daftar akun baru.';
+                errBox?.classList.remove('hidden');
+                return;
+            }
+
+            const user = appState.users.find(u => u.id === userId);
+            if (!user) {
+                if (errText) errText.textContent = 'Akun pengguna tidak ditemukan.';
+                errBox?.classList.remove('hidden');
+                return;
+            }
+
+            if (String(user.pin || '1234') !== pin) {
+                if (errText) errText.textContent = 'PIN akses yang Anda masukkan salah.';
+                errBox?.classList.remove('hidden');
+                return;
+            }
+
+            errBox?.classList.add('hidden');
+            appState.loggedInUserId = user.id;
+            appState.activeTab = user.role === 'USER' ? 'request' : 'monitoring';
+            document.getElementById('login-pin-input').value = '';
+            saveLocalState();
+            renderAll();
+            showToast('Login Berhasil', `Selamat datang kembali, ${user.name} (${user.role}).`, 'success');
+        }
+
+        function handleLogout() {
+            appState.loggedInUserId = null;
+            saveLocalState();
+            renderAll();
+            showToast('Logout Berhasil', 'Anda telah keluar dari sesi aplikasi.', 'info');
+        }
+
+        function switchToAdminDemo() {
+            const admin = appState.users.find(u => u.role === 'ADMIN' && u.granted);
+            if (admin) {
+                appState.loggedInUserId = admin.id;
+                appState.activeTab = 'monitoring';
+                saveLocalState();
+                renderAll();
+            } else {
+                handleLogout();
+            }
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const dept = document.getElementById('reg-dept').value.trim();
+            const role = document.getElementById('reg-role').value;
+            const wa = formatWaNumber(document.getElementById('reg-wa').value.trim());
+            const pin = document.getElementById('reg-pin').value.trim();
+
+            const newUser = {
+                id: 'u-' + Date.now(),
+                name,
+                dept,
+                role,
+                wa,
+                granted: false,
+                pin
+            };
+
+            appState.users.push(newUser);
+            saveLocalState();
+            renderLoginScreen();
+
+            const admins = appState.users.filter(u => u.role === 'ADMIN' && u.granted);
+            const msg = `*PERMINTAAN REGISTRASI AKUN ATK FLOW PRO*\n\n• Nama: ${name}\n• Divisi: ${dept}\n• Role Diminta: ${role}\n• No. WhatsApp: ${wa}\n\nMohon persetujuan *Access Granted* pada menu Manajemen User. Terima kasih.`;
+
+            const linksContainer = document.getElementById('register-admin-wa-links');
+            if (linksContainer) {
+                if (admins.length === 0) {
+                    linksContainer.innerHTML = `<p class="text-[11px] text-slate-600">Hubungi Administrator kantor untuk mengaktifkan akun Anda.</p>`;
+                } else {
+                    linksContainer.innerHTML = admins.map(adm => `
+                        <a href="https://wa.me/${formatWaNumber(adm.wa)}?text=${encodeURIComponent(msg)}" target="_blank" class="w-full py-2 px-3 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-bold flex items-center justify-between transition">
+                            <span>Kirim ke Admin: ${adm.name}</span>
+                            <i class="ph-fill ph-whatsapp-logo text-base"></i>
+                        </a>
+                    `).join('');
+                }
+            }
+            document.getElementById('register-wa-result')?.classList.remove('hidden');
+            showToast('Registrasi Tercatat', 'Akun terdaftar. Kirim permintaan persetujuan ke WhatsApp Admin.', 'success');
+
+            if (IS_GAS_ENV) {
+                callGasApi('addUserGAS', { user: newUser });
+            }
+        }
+
+        // =========================================================================
+        // 5. NAVIGATION, SIDEBAR & ROLE ACCESS CONTROL
+        // =========================================================================
+        const NAV_ITEMS = [
+            { id: 'monitoring', label: 'Monitoring', subtitle: 'Pantau sisa stok, pemasukkan (In), dan pengeluaran (Out) secara real-time', icon: 'ph-chart-line-up', roles: ['ADMIN', 'PETUGAS'] },
+            { id: 'delivery', label: 'Delivery Item', subtitle: 'Proses permintaan ATK masuk dan upload bukti foto serah terima', icon: 'ph-truck', roles: ['ADMIN', 'PETUGAS'] },
+            { id: 'request', label: 'Request ATK', subtitle: 'Ajukan permintaan alat tulis kantor beserta pratinjau produk', icon: 'ph-note-pencil', roles: ['ADMIN', 'USER'] },
+            { id: 'master', label: 'Master & In', subtitle: 'Kelola daftar item ATK, foto produk, kategori, dan input stok masuk', icon: 'ph-package', roles: ['ADMIN'] },
+            { id: 'users', label: 'Access User', subtitle: 'Atur hak akses (Access Granted), role, dan data akun pengguna', icon: 'ph-shield-check', roles: ['ADMIN'] }
+        ];
+
+        function toggleDesktopSidebar() {
+            appState.sidebarHidden = !appState.sidebarHidden;
+            applySidebarVisibility();
+            saveLocalState();
+        }
+
+        function applySidebarVisibility() {
+            const sidebar = document.getElementById('desktop-sidebar');
+            const wrapper = document.getElementById('main-content-wrapper');
+            if (!sidebar || !wrapper) return;
+            if (appState.sidebarHidden) {
+                sidebar.classList.add('lg:-translate-x-full');
+                wrapper.classList.remove('lg:pl-72');
+            } else {
+                sidebar.classList.remove('lg:-translate-x-full');
+                wrapper.classList.add('lg:pl-72');
+            }
+        }
+
+        function switchTab(tabId) {
+            appState.activeTab = tabId;
+            saveLocalState();
+            renderAll();
+        }
+
+        function renderAll() {
+            const loginScreen = document.getElementById('login-screen');
+            const appShell = document.getElementById('app-shell');
+            const activeUser = getActiveUser();
+
+            if (!activeUser) {
+                loginScreen?.classList.remove('hidden');
+                appShell?.classList.add('hidden');
+                appShell?.classList.remove('flex');
+                renderLoginScreen();
+                return;
+            }
+
+            loginScreen?.classList.add('hidden');
+            appShell?.classList.remove('hidden');
+            appShell?.classList.add('flex');
+            applySidebarVisibility();
+
+            // Header User Info
+            const nameEl = document.getElementById('logged-user-name');
+            const deptEl = document.getElementById('logged-user-dept');
+            const badgeEl = document.getElementById('active-role-badge');
+            if (nameEl) nameEl.textContent = activeUser.name;
+            if (deptEl) deptEl.textContent = activeUser.dept;
+            if (badgeEl) badgeEl.textContent = activeUser.role;
+
+            const deniedView = document.getElementById('access-denied-view');
+            const tabSections = document.querySelectorAll('.tab-content');
+
+            if (!activeUser.granted) {
+                tabSections.forEach(s => s.classList.add('hidden'));
+                deniedView?.classList.remove('hidden');
+                const dn = document.getElementById('denied-user-name');
+                if (dn) dn.textContent = activeUser.name;
+                return;
+            }
+            deniedView?.classList.add('hidden');
+
+            // Filter Menu Sesuai Role
+            const allowedNavs = NAV_ITEMS.filter(n => n.roles.includes(activeUser.role));
+            if (!allowedNavs.some(n => n.id === appState.activeTab)) {
+                appState.activeTab = allowedNavs[0]?.id || 'request';
+            }
+
+            const pendingCount = (appState.requests || []).filter(r => r.status === 'PENDING').length;
+
+            // Desktop Nav
+            const desktopNav = document.getElementById('desktop-nav-list');
+            if (desktopNav) {
+                desktopNav.innerHTML = allowedNavs.map(n => {
+                    const active = appState.activeTab === n.id;
+                    const badge = (n.id === 'delivery' && pendingCount > 0)
+                        ? `<span class="ml-auto px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-amber-500 text-white">${pendingCount}</span>`
+                        : '';
+                    return `
+                        <button onclick="switchTab('${n.id}')" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-bold transition ${active ? 'bg-pastel-darkBlue text-white shadow-soft' : 'text-slate-600 dark:text-slate-300 hover:bg-pastel-cream dark:hover:bg-slate-800'}">
+                            <i class="ph-duotone ${n.icon} text-lg"></i>
+                            <span>${n.label}</span>
+                            ${badge}
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            // Mobile Bottom Nav
+            const mobileNav = document.getElementById('mobile-bottom-nav');
+            if (mobileNav) {
+                mobileNav.innerHTML = allowedNavs.map(n => {
+                    const active = appState.activeTab === n.id;
+                    const dot = (n.id === 'delivery' && pendingCount > 0)
+                        ? `<span class="absolute top-1 right-2 w-2 h-2 rounded-full bg-amber-500"></span>`
+                        : '';
+                    return `
+                        <button onclick="switchTab('${n.id}')" class="relative flex-1 py-1.5 flex flex-col items-center justify-center gap-0.5 rounded-xl transition ${active ? 'text-pastel-darkBlue dark:text-pastel-blueLight font-extrabold' : 'text-slate-400 font-semibold'}">
+                            ${dot}
+                            <i class="ph-duotone ${n.icon} text-xl"></i>
+                            <span class="text-[10px]">${n.label}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            // Page Header Title
+            const currentNav = allowedNavs.find(n => n.id === appState.activeTab) || allowedNavs[0];
+            if (currentNav) {
+                const hTitle = document.getElementById('header-page-title');
+                const hSub = document.getElementById('header-page-subtitle');
+                if (hTitle) hTitle.textContent = currentNav.label;
+                if (hSub) hSub.textContent = currentNav.subtitle;
+            }
+
+            // Pending Banner untuk Admin/Petugas
+            const banner = document.getElementById('pending-alert-banner');
+            if (banner) {
+                if ((activeUser.role === 'ADMIN' || activeUser.role === 'PETUGAS') && pendingCount > 0) {
+                    banner.classList.remove('hidden');
+                    const bTitle = document.getElementById('pending-alert-title');
+                    if (bTitle) bTitle.textContent = `Ada ${pendingCount} Permintaan ATK Menunggu Delivery!`;
+                } else {
+                    banner.classList.add('hidden');
+                }
+            }
+
+            // Tampilkan Tab Aktif
+            tabSections.forEach(s => s.classList.add('hidden'));
+            document.getElementById(`tab-${appState.activeTab}`)?.classList.remove('hidden');
+
+            renderNotifications();
+            if (appState.activeTab === 'monitoring') renderMonitoringTab();
+            if (appState.activeTab === 'delivery') renderDeliveryTab();
+            if (appState.activeTab === 'request') renderRequestTab();
+            if (appState.activeTab === 'master') renderMasterTab();
+            if (appState.activeTab === 'users') renderUsersTab();
+        }
+
+        // =========================================================================
+        // 6. MONITORING TAB (STATISTIK, REKAP STOK & LOG TRANSAKSI)
+        // =========================================================================
+        let logCurrentPage = 1;
+        let logPageSize = 25;
+
+        function resetLogPageAndRender() {
+            logCurrentPage = 1;
+            renderMonitoringTab();
+        }
+
+        function changeLogPageSize(val) {
+            logPageSize = Number(val) || 25;
+            logCurrentPage = 1;
+            renderMonitoringTab();
+        }
+
+        function changeLogPage(delta) {
+            logCurrentPage = Math.max(1, logCurrentPage + delta);
+            renderMonitoringTab();
+        }
+
+        function clearMonitoringDateFilter() {
+            const inp = document.getElementById('monitoring-date-filter');
+            if (inp) inp.value = '';
+            resetLogPageAndRender();
+        }
+
+        function openItemPhotoViewer(itemId) {
+            const item = appState.items.find(i => i.id === itemId);
+            if (!item) return;
+            const imgUrl = item.photoUrl || getDefaultItemPlaceholder(item.code);
+            document.getElementById('proof-viewer-title').textContent = `Foto Produk • ${item.code}`;
+            document.getElementById('proof-viewer-img').src = imgUrl;
+            document.getElementById('proof-viewer-item').textContent = `${item.name} (Stok: ${item.stock} ${item.unit})`;
+            document.getElementById('proof-viewer-petugas').textContent = item.category;
+            document.getElementById('proof-viewer-notes').textContent = item.photoUrl ? 'Foto produk resmi dari Master ATK' : 'Belum ada foto produk diunggah oleh Admin';
+
+            const modal = document.getElementById('proof-viewer-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openProofViewerByTx(txId) {
+            const tx = appState.transactions.find(t => t.id === txId);
+            if (!tx || !tx.proofPhoto) return;
+            document.getElementById('proof-viewer-title').textContent = `Bukti Foto Penyerahan • ${tx.date}`;
+            document.getElementById('proof-viewer-img').src = tx.proofPhoto;
+            document.getElementById('proof-viewer-item').textContent = `${tx.itemName} (${tx.qtyOut || tx.qtyIn} unit)`;
+            document.getElementById('proof-viewer-petugas').textContent = tx.type;
+            document.getElementById('proof-viewer-notes').textContent = tx.notes || '-';
+
+            const modal = document.getElementById('proof-viewer-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeProofViewer() {
+            const modal = document.getElementById('proof-viewer-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderMonitoringTab() {
+            const items = appState.items || [];
+            const txs = appState.transactions || [];
+            const activeUser = getActiveUser();
+            const isAdmin = activeUser && activeUser.role === 'ADMIN';
+
+            const totalStock = items.reduce((sum, i) => sum + Number(i.stock || 0), 0);
+            const totalIn = txs.reduce((sum, t) => sum + Number(t.qtyIn || 0), 0);
+            const totalOut = txs.reduce((sum, t) => sum + Number(t.qtyOut || 0), 0);
+
+            document.getElementById('stat-total-stock').textContent = totalStock.toLocaleString('id-ID');
+            document.getElementById('stat-total-items').textContent = `Dari ${items.length} jenis item ATK`;
+            document.getElementById('stat-total-in').textContent = totalIn.toLocaleString('id-ID');
+            document.getElementById('stat-total-out').textContent = totalOut.toLocaleString('id-ID');
+
+            // Rekap per Item
+            const summaryTbody = document.getElementById('stock-summary-tbody');
+            const summaryCards = document.getElementById('stock-summary-cards');
+            if (summaryTbody && summaryCards) {
+                summaryTbody.innerHTML = items.map(item => {
+                    const itemIn = txs.filter(t => t.itemId === item.id).reduce((s, t) => s + Number(t.qtyIn || 0), 0);
+                    const itemOut = txs.filter(t => t.itemId === item.id).reduce((s, t) => s + Number(t.qtyOut || 0), 0);
+                    const isLow = Number(item.stock) <= Number(item.minStock);
+                    const thumb = item.photoUrl || getDefaultItemPlaceholder(item.code);
+                    return `
+                        <tr class="hover:bg-pastel-cream/50 dark:hover:bg-slate-800/40 transition">
+                            <td class="py-3.5 px-5">
+                                <div class="flex items-center gap-3">
+                                    <img src="${thumb}" onerror="this.src='${getDefaultItemPlaceholder(item.code)}'" onclick="openItemPhotoViewer('${item.id}')" alt="${item.name}" class="w-10 h-10 rounded-xl object-cover border border-pastel-grey dark:border-pastel-slateBorder cursor-zoom-in shrink-0 bg-white">
+                                    <div>
+                                        <span class="font-mono text-[11px] font-bold text-pastel-darkBlue dark:text-pastel-blue block">${item.code}</span>
+                                        <span class="font-bold text-slate-800 dark:text-white">${item.name}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3.5 px-4 text-xs text-slate-500">${item.category}</td>
+                            <td class="py-3.5 px-4 text-right font-semibold text-emerald-600 dark:text-emerald-400">+${itemIn}</td>
+                            <td class="py-3.5 px-4 text-right font-semibold text-amber-600 dark:text-amber-400">-${itemOut}</td>
+                            <td class="py-3.5 px-4 text-right font-extrabold ${isLow ? 'text-rose-600 dark:text-rose-400' : 'text-slate-800 dark:text-white'}">${item.stock} ${item.unit}</td>
+                            <td class="py-3.5 px-5 text-center">
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${isLow ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'}">
+                                    ${isLow ? 'Menipis' : 'Aman'}
+                                </span>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                summaryCards.innerHTML = items.map(item => {
+                    const isLow = Number(item.stock) <= Number(item.minStock);
+                    const thumb = item.photoUrl || getDefaultItemPlaceholder(item.code);
+                    return `
+                        <div class="p-4 flex items-center justify-between gap-3 text-xs">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <img src="${thumb}" onerror="this.src='${getDefaultItemPlaceholder(item.code)}'" onclick="openItemPhotoViewer('${item.id}')" alt="${item.name}" class="w-11 h-11 rounded-xl object-cover border border-pastel-grey dark:border-pastel-slateBorder cursor-zoom-in shrink-0 bg-white">
+                                <div class="min-w-0">
+                                    <span class="font-mono font-bold text-pastel-darkBlue dark:text-pastel-blue">${item.code}</span>
+                                    <h4 class="font-bold text-sm text-slate-800 dark:text-white truncate">${item.name}</h4>
+                                    <span class="text-slate-400">${item.category}</span>
+                                </div>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <span class="font-extrabold text-sm block ${isLow ? 'text-rose-600' : 'text-slate-800 dark:text-white'}">${item.stock} ${item.unit}</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${isLow ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${isLow ? 'Menipis' : 'Aman'}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Filter & Sort Log Transaksi
+            const searchKw = (document.getElementById('monitoring-search')?.value || '').toLowerCase().trim();
+            const dateFilter = document.getElementById('monitoring-date-filter')?.value || '';
+            const typeFilter = document.getElementById('monitoring-type-filter')?.value || 'ALL';
+            const sortBy = document.getElementById('monitoring-sort')?.value || 'date_desc';
+
+            const clearDateBtn = document.getElementById('monitoring-date-clear');
+            if (clearDateBtn) clearDateBtn.classList.toggle('hidden', !dateFilter);
+
+            let filteredLogs = txs.filter(t => {
+                const matchKw = !searchKw || `${t.itemName} ${t.notes}`.toLowerCase().includes(searchKw);
+                const matchDate = !dateFilter || t.date === dateFilter;
+                const matchType = typeFilter === 'ALL' || t.type === typeFilter;
+                return matchKw && matchDate && matchType;
+            });
+
+            filteredLogs.sort((a, b) => {
+                if (sortBy === 'date_desc') return String(b.date).localeCompare(String(a.date));
+                if (sortBy === 'date_asc') return String(a.date).localeCompare(String(b.date));
+                if (sortBy === 'name_asc') return String(a.itemName).localeCompare(String(b.itemName));
+                if (sortBy === 'name_desc') return String(b.itemName).localeCompare(String(a.itemName));
+                return 0;
+            });
+
+            const totalRows = filteredLogs.length;
+            const totalPages = Math.max(1, Math.ceil(totalRows / logPageSize));
+            if (logCurrentPage > totalPages) logCurrentPage = totalPages;
+            const startIdx = (logCurrentPage - 1) * logPageSize;
+            const pageRows = filteredLogs.slice(startIdx, startIdx + logPageSize);
+
+            const pageInfo = document.getElementById('monitoring-page-info');
+            const pageInd = document.getElementById('monitoring-page-indicator');
+            const prevBtn = document.getElementById('monitoring-prev-btn');
+            const nextBtn = document.getElementById('monitoring-next-btn');
+            if (pageInfo) pageInfo.textContent = totalRows === 0 ? 'Menampilkan 0 data' : `Menampilkan ${startIdx + 1}–${Math.min(startIdx + logPageSize, totalRows)} dari ${totalRows} data`;
+            if (pageInd) pageInd.textContent = `Halaman ${logCurrentPage} / ${totalPages}`;
+            if (prevBtn) prevBtn.disabled = logCurrentPage <= 1;
+            if (nextBtn) nextBtn.disabled = logCurrentPage >= totalPages;
+
+            const adminColHeader = document.getElementById('monitoring-admin-col-header');
+            if (adminColHeader) adminColHeader.classList.toggle('hidden', !isAdmin);
+
+            const logsTbody = document.getElementById('monitoring-logs-tbody');
+            const logsCards = document.getElementById('monitoring-logs-cards');
+            if (logsTbody && logsCards) {
+                if (pageRows.length === 0) {
+                    logsTbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-xs text-slate-400">Belum ada data log transaksi sesuai filter.</td></tr>`;
+                    logsCards.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Belum ada data log transaksi sesuai filter.</div>`;
+                    return;
+                }
+
+                logsTbody.innerHTML = pageRows.map(t => {
+                    const isIn = t.type === 'IN';
+                    const proofBtn = t.proofPhoto
+                        ? `<button onclick="openProofViewerByTx('${t.id}')" class="px-2.5 py-1 rounded-xl bg-pastel-blueLight text-pastel-darkBlue text-[11px] font-bold hover:opacity-80 inline-flex items-center gap-1"><i class="ph-bold ph-image"></i> Lihat</button>`
+                        : `<span class="text-slate-400 text-xs">-</span>`;
+                    const delCol = isAdmin
+                        ? `<td class="py-3.5 px-5 text-right"><button onclick="deleteTransactionLog('${t.id}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/30" title="Hapus Transaksi"><i class="ph-bold ph-trash"></i></button></td>`
+                        : '';
+                    return `
+                        <tr class="hover:bg-pastel-cream/50 dark:hover:bg-slate-800/40 transition">
+                            <td class="py-3.5 px-5 text-xs font-mono text-slate-500">${t.date}</td>
+                            <td class="py-3.5 px-4 font-bold text-slate-800 dark:text-white">${t.itemName}</td>
+                            <td class="py-3.5 px-4">
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${isIn ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${t.type}</span>
+                            </td>
+                            <td class="py-3.5 px-4 text-right font-bold text-emerald-600">${t.qtyIn > 0 ? '+' + t.qtyIn : '-'}</td>
+                            <td class="py-3.5 px-4 text-right font-bold text-amber-600">${t.qtyOut > 0 ? '-' + t.qtyOut : '-'}</td>
+                            <td class="py-3.5 px-4 text-right font-extrabold text-slate-800 dark:text-white">${t.balanceAfter}</td>
+                            <td class="py-3.5 px-4 text-xs text-slate-500 max-w-xs truncate">${t.notes || '-'}</td>
+                            <td class="py-3.5 px-4 text-center">${proofBtn}</td>
+                            ${delCol}
+                        </tr>
+                    `;
+                }).join('');
+
+                logsCards.innerHTML = pageRows.map(t => {
+                    const isIn = t.type === 'IN';
+                    return `
+                        <div class="p-4 space-y-1.5 text-xs">
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono text-slate-400">${t.date}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isIn ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">
+                                    ${isIn ? 'IN +' + t.qtyIn : 'OUT -' + t.qtyOut}
+                                </span>
+                            </div>
+                            <h4 class="font-bold text-sm text-slate-800 dark:text-white">${t.itemName}</h4>
+                            <p class="text-slate-500">${t.notes || '-'}</p>
+                            <div class="flex items-center justify-between pt-1">
+                                <span class="text-slate-400">Sisa Stok: <b class="text-slate-700 dark:text-slate-200">${t.balanceAfter}</b></span>
+                                <div class="flex items-center gap-2">
+                                    ${t.proofPhoto ? `<button onclick="openProofViewerByTx('${t.id}')" class="text-pastel-darkBlue font-bold underline">Bukti Foto</button>` : ''}
+                                    ${isAdmin ? `<button onclick="deleteTransactionLog('${t.id}')" class="text-rose-500 font-bold">Hapus</button>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function deleteTransactionLog(txId) {
+            const tx = appState.transactions.find(t => t.id === txId);
+            if (!tx) return;
+            const item = appState.items.find(i => i.id === tx.itemId);
+            if (item) {
+                if (tx.type === 'IN') item.stock = Math.max(0, Number(item.stock) - Number(tx.qtyIn || 0));
+                else item.stock = Number(item.stock) + Number(tx.qtyOut || 0);
+            }
+            appState.transactions = appState.transactions.filter(t => t.id !== txId);
+            saveLocalState();
+            renderAll();
+            showToast('Transaksi Dihapus', 'Riwayat transaksi dihapus & stok dikembalikan.', 'info');
+            if (IS_GAS_ENV) callGasApi('deleteTransactionGAS', { txId });
+        }
+
+        // =========================================================================
+        // 7. DELIVERY ITEM & UPLOAD BUKTI FOTO PENYERAHAN
+        // =========================================================================
+        let deliveryPhotoBase64 = null;
+
+        function renderDeliveryTab() {
+            const reqs = appState.requests || [];
+            const pendingCount = reqs.filter(r => r.status === 'PENDING').length;
+            const pill = document.getElementById('pending-count-pill');
+            if (pill) pill.textContent = `${pendingCount} Menunggu Delivery`;
+
+            const activeUser = getActiveUser();
+            const isAdmin = activeUser && activeUser.role === 'ADMIN';
+            const tbody = document.getElementById('delivery-tbody');
+            const cards = document.getElementById('delivery-cards');
+            if (!tbody || !cards) return;
+
+            if (reqs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-xs text-slate-400">Belum ada permintaan ATK masuk.</td></tr>`;
+                cards.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Belum ada permintaan ATK masuk.</div>`;
+                return;
+            }
+
+            tbody.innerHTML = reqs.map(r => {
+                const item = appState.items.find(i => i.id === r.itemId);
+                const avail = item ? item.stock : 0;
+                const unit = item ? item.unit : 'Pcs';
+                const isPending = r.status === 'PENDING';
+
+                const actionHtml = isPending
+                    ? `<div class="inline-flex items-center gap-1.5 justify-end">
+                           <button onclick="openDeliveryModal('${r.id}')" class="px-3 py-1.5 rounded-xl bg-pastel-darkBlue hover:bg-pastel-darkBlueHover text-white text-xs font-bold inline-flex items-center gap-1.5 transition">
+                               <i class="ph-bold ph-camera"></i> Proses & Upload Bukti
+                           </button>
+                           ${isAdmin ? `<button onclick="deleteRequestItem('${r.id}')" class="p-1.5 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/30" title="Hapus Request"><i class="ph-bold ph-trash"></i></button>` : ''}
+                       </div>`
+                    : `<div class="inline-flex items-center gap-1.5 justify-end">
+                           ${r.proofPhoto ? `<button onclick="openProofViewerByReq('${r.id}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold inline-flex items-center gap-1"><i class="ph-bold ph-image"></i> Bukti Foto</button>` : '<span class="text-xs text-slate-400">Selesai</span>'}
+                           ${isAdmin ? `<button onclick="deleteRequestItem('${r.id}')" class="p-1.5 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/30" title="Hapus Request"><i class="ph-bold ph-trash"></i></button>` : ''}
+                       </div>`;
+
+                return `
+                    <tr class="hover:bg-pastel-cream/50 dark:hover:bg-slate-800/40 transition">
+                        <td class="py-3.5 px-5 text-xs">
+                            <span class="font-mono font-bold text-pastel-darkBlue dark:text-pastel-blue block">#${r.id.toUpperCase()}</span>
+                            <span class="text-slate-400">${r.date}</span>
+                        </td>
+                        <td class="py-3.5 px-4 text-xs font-bold text-slate-800 dark:text-white">${r.requester}</td>
+                        <td class="py-3.5 px-4">
+                            <span class="font-bold text-slate-800 dark:text-white block">${r.itemName}</span>
+                            <span class="text-[11px] text-slate-400">${r.notes || '-'}</span>
+                        </td>
+                        <td class="py-3.5 px-4 text-right font-extrabold text-slate-800 dark:text-white">${r.qty} ${unit}</td>
+                        <td class="py-3.5 px-4 text-right font-bold ${avail < r.qty ? 'text-rose-600' : 'text-emerald-600'}">${avail} ${unit}</td>
+                        <td class="py-3.5 px-4">
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${isPending ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'}">
+                                ${isPending ? 'PENDING' : 'DELIVERED'}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-5 text-right">${actionHtml}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            cards.innerHTML = reqs.map(r => {
+                const item = appState.items.find(i => i.id === r.itemId);
+                const unit = item ? item.unit : 'Pcs';
+                const isPending = r.status === 'PENDING';
+                return `
+                    <div class="p-4 space-y-2.5 text-xs">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono font-bold text-pastel-darkBlue dark:text-pastel-blue">#${r.id.toUpperCase()} • ${r.date}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isPending ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'}">${r.status}</span>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-sm text-slate-800 dark:text-white">${r.itemName} (${r.qty} ${unit})</h4>
+                            <p class="text-slate-500">Pemohon: <b>${r.requester}</b></p>
+                            ${r.notes ? `<p class="text-slate-400 italic mt-0.5">"${r.notes}"</p>` : ''}
+                        </div>
+                        <div class="flex items-center justify-end gap-2 pt-1">
+                            ${isPending
+                                ? `<button onclick="openDeliveryModal('${r.id}')" class="px-3.5 py-2 rounded-xl bg-pastel-darkBlue text-white font-bold inline-flex items-center gap-1.5"><i class="ph-bold ph-camera"></i> Proses & Upload Bukti</button>`
+                                : (r.proofPhoto ? `<button onclick="openProofViewerByReq('${r.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 font-bold">Lihat Bukti Foto</button>` : '')}
+                            ${isAdmin ? `<button onclick="deleteRequestItem('${r.id}')" class="p-2 rounded-xl bg-rose-50 text-rose-600"><i class="ph-bold ph-trash"></i></button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deleteRequestItem(reqId) {
+            appState.requests = appState.requests.filter(r => r.id !== reqId);
+            saveLocalState();
+            renderAll();
+            showToast('Request Dihapus', 'Permintaan ATK dihapus dari antrean.', 'info');
+            if (IS_GAS_ENV) callGasApi('deleteAtkRequestGAS', { reqId });
+        }
+
+        function openProofViewerByReq(reqId) {
+            const req = appState.requests.find(r => r.id === reqId);
+            if (!req || !req.proofPhoto) return;
+            document.getElementById('proof-viewer-title').textContent = `Bukti Serah Terima #${req.id.toUpperCase()}`;
+            document.getElementById('proof-viewer-img').src = req.proofPhoto;
+            document.getElementById('proof-viewer-item').textContent = `${req.itemName} (${req.qty} unit)`;
+            document.getElementById('proof-viewer-petugas').textContent = `Petugas: ${req.deliveredBy || '-'} (${req.deliveredAt || '-'})`;
+            document.getElementById('proof-viewer-notes').textContent = req.deliveryNote || '-';
+
+            const modal = document.getElementById('proof-viewer-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openDeliveryModal(reqId) {
+            const req = appState.requests.find(r => r.id === reqId);
+            if (!req) return;
+            const item = appState.items.find(i => i.id === req.itemId);
+            const unit = item ? item.unit : 'Pcs';
+
+            document.getElementById('del-req-id').value = req.id;
+            document.getElementById('del-modal-req-info').textContent = `#${req.id.toUpperCase()} • ${req.requester}`;
+            document.getElementById('del-modal-item-info').textContent = `${req.itemName} — ${req.qty} ${unit}`;
+            document.getElementById('del-receiver-note').value = '';
+            clearDeliveryPhoto();
+
+            const modal = document.getElementById('delivery-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDeliveryModal() {
+            const modal = document.getElementById('delivery-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleDeliveryPhotoChange(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const maxW = 1024;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxW) {
+                        h = Math.round((h * maxW) / w);
+                        w = maxW;
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    deliveryPhotoBase64 = canvas.toDataURL('image/jpeg', 0.8);
+
+                    document.getElementById('del-photo-preview-img').src = deliveryPhotoBase64;
+                    document.getElementById('del-photo-meta').textContent = `${file.name} (${w}x${h}px)`;
+                    document.getElementById('del-photo-dropzone')?.classList.add('hidden');
+                    document.getElementById('del-photo-preview-box')?.classList.remove('hidden');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearDeliveryPhoto() {
+            deliveryPhotoBase64 = null;
+            const inp = document.getElementById('del-photo-input');
+            if (inp) inp.value = '';
+            document.getElementById('del-photo-preview-box')?.classList.add('hidden');
+            document.getElementById('del-photo-dropzone')?.classList.remove('hidden');
+        }
+
+        function submitDeliveryWithProof(e) {
+            e.preventDefault();
+            if (!deliveryPhotoBase64) {
+                showToast('Foto Wajib Diunggah', 'Silakan pilih atau ambil foto bukti penyerahan terlebih dahulu.', 'error');
+                return;
+            }
+            const reqId = document.getElementById('del-req-id').value;
+            const deliveryNote = document.getElementById('del-receiver-note').value.trim();
+            const req = appState.requests.find(r => r.id === reqId);
+            if (!req) return;
+
+            const item = appState.items.find(i => i.id === req.itemId);
+            if (item && Number(item.stock) < Number(req.qty)) {
+                showToast('Stok Tidak Cukup', `Sisa stok ${item.name} hanya ${item.stock} ${item.unit}.`, 'error');
+                return;
+            }
+
+            const petugas = getActiveUser();
+            const petugasName = petugas ? petugas.name : 'Petugas';
+            const today = new Date().toISOString().split('T')[0];
+            const photoSnapshot = deliveryPhotoBase64;
+
+            if (item) {
+                item.stock = Number(item.stock) - Number(req.qty);
+            }
+            req.status = 'DELIVERED';
+            req.deliveredBy = petugasName;
+            req.deliveredAt = today;
+            req.proofPhoto = photoSnapshot;
+            req.deliveryNote = deliveryNote;
+
+            appState.transactions.unshift({
+                id: 'tx-' + Date.now(),
+                date: today,
+                itemId: req.itemId,
+                itemName: req.itemName,
+                type: 'OUT',
+                qtyIn: 0,
+                qtyOut: Number(req.qty),
+                balanceAfter: item ? item.stock : 0,
+                notes: `Delivery #${req.id} ke ${req.requester} (${deliveryNote})`,
+                proofPhoto: photoSnapshot
+            });
+
+            saveLocalState();
+            closeDeliveryModal();
+            renderAll();
+
+            if (IS_GAS_ENV) {
+                setSyncLoading(true, 'Mengunggah bukti foto ke Drive & memotong stok...');
+                callGasApi('processDeliveryGAS', {
+                    reqId,
+                    petugasName,
+                    proofBase64: photoSnapshot,
+                    deliveryNote
+                })
+                    .then((data) => {
+                        setSyncLoading(false);
+                        if (data) {
+                            if (Array.isArray(data.items)) appState.items = data.items;
+                            if (Array.isArray(data.transactions)) appState.transactions = data.transactions;
+                            if (Array.isArray(data.requests)) appState.requests = data.requests;
+                            saveLocalState();
+                            renderAll();
+                        }
+                        showToast('Delivery Berhasil', 'Bukti foto tersimpan di Drive & stok terpotong otomatis.', 'success');
+                    })
+                    .catch((err) => {
+                        setSyncLoading(false);
+                        showToast('Gagal Sync Delivery', err.message || 'Terjadi kesalahan.', 'error');
+                    });
+            } else {
+                showToast('Delivery Berhasil', 'Stok berkurang otomatis & bukti serah terima tercatat.', 'success');
+            }
+        }
+
+        // =========================================================================
+        // 8. REQUEST ATK TAB (SEARCH, PREVIEW FOTO PRODUK & MULTI-ITEM CART)
+        // =========================================================================
+        let requestCart = [];
 
         function renderRequestCart() {
             const container = document.getElementById('req-cart-container');
             const listEl = document.getElementById('req-cart-list');
             const countEl = document.getElementById('req-cart-count');
-            const btnText = document.getElementById('req-submit-btn-text');
+            const submitBtnText = document.getElementById('req-submit-btn-text');
             if (!container || !listEl) return;
 
-            if (requestCartItems.length === 0) {
+            if (requestCart.length === 0) {
                 container.classList.add('hidden');
-                if (btnText) btnText.textContent = 'Kirim Permintaan ATK';
+                if (submitBtnText) submitBtnText.textContent = 'Kirim Permintaan ATK';
                 return;
             }
 
             container.classList.remove('hidden');
-            if (countEl) countEl.textContent = requestCartItems.length;
-            if (btnText) btnText.textContent = `Kirim Semua Permintaan (${requestCartItems.length} Item)`;
+            if (countEl) countEl.textContent = requestCart.length;
+            if (submitBtnText) submitBtnText.textContent = `Kirim Semua Permintaan (${requestCart.length} Item)`;
 
-            listEl.innerHTML = requestCartItems.map((entry, idx) => `
-                <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+            listEl.innerHTML = requestCart.map((c, idx) => `
+                <div class="p-3 flex items-center justify-between gap-2 text-xs">
                     <div class="min-w-0">
-                        <span class="font-bold text-slate-800 dark:text-white block truncate">${entry.itemName}</span>
-                        <span class="text-[11px] text-slate-500 dark:text-slate-400">Qty: <b class="text-pastel-darkBlue dark:text-pastel-blueLight">${entry.qty} ${entry.unit}</b>${entry.notes ? ' • ' + entry.notes : ''}</span>
+                        <div class="font-bold text-slate-800 dark:text-white truncate">${c.itemName} <span class="text-pastel-darkBlue dark:text-pastel-blue">(${c.qty} ${c.unit})</span></div>
+                        ${c.notes ? `<div class="text-[11px] text-slate-400 truncate">${c.notes}</div>` : ''}
                     </div>
-                    <button type="button" onclick="removeItemFromRequestCart(${idx})" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/30 shrink-0 transition" title="Hapus dari daftar">
+                    <button type="button" onclick="removeFromRequestCart(${idx})" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/30 shrink-0" title="Hapus dari daftar">
                         <i class="ph-bold ph-trash"></i>
                     </button>
                 </div>
@@ -1402,30 +2390,32 @@
         }
 
         function addCurrentItemToRequestCart() {
-            const itemId = document.getElementById('req-item-select').value;
-            const qty = Number(document.getElementById('req-qty').value);
-            const notes = document.getElementById('req-notes').value.trim();
-            const item = appState.items.find(i => i.id === itemId);
+            const itemId = document.getElementById('req-item-select')?.value;
+            const qty = Number(document.getElementById('req-qty')?.value || 0);
+            const notes = (document.getElementById('req-notes')?.value || '').trim();
+            const item = (appState.items || []).find(i => i.id === itemId);
 
             if (!item) {
-                showToast('Pilih Item ATK', 'Silakan pilih item ATK yang tersedia terlebih dahulu.', 'error');
+                showToast('Pilih Item', 'Silakan pilih item ATK terlebih dahulu.', 'error');
                 return;
             }
-            if (!qty || qty < 1) {
+            if (qty <= 0) {
                 showToast('Jumlah Tidak Valid', 'Jumlah permintaan minimal 1.', 'error');
                 return;
             }
 
-            const existingIdx = requestCartItems.findIndex(x => x.itemId === item.id);
-            if (existingIdx !== -1) {
-                requestCartItems[existingIdx].qty += qty;
-                if (notes) {
-                    requestCartItems[existingIdx].notes = requestCartItems[existingIdx].notes
-                        ? `${requestCartItems[existingIdx].notes}; ${notes}`
-                        : notes;
-                }
+            const existing = requestCart.find(c => c.itemId === item.id);
+            const totalRequested = (existing ? existing.qty : 0) + qty;
+            if (totalRequested > Number(item.stock)) {
+                showToast('Stok Tidak Cukup', `Total permintaan (${totalRequested} ${item.unit}) melebihi sisa stok (${item.stock} ${item.unit}).`, 'error');
+                return;
+            }
+
+            if (existing) {
+                existing.qty += qty;
+                if (notes) existing.notes = existing.notes ? `${existing.notes}; ${notes}` : notes;
             } else {
-                requestCartItems.push({
+                requestCart.push({
                     itemId: item.id,
                     itemName: item.name,
                     unit: item.unit,
@@ -1440,13 +2430,13 @@
             showToast('Ditambahkan ke Daftar', `${item.name} (${qty} ${item.unit}) masuk ke daftar permintaan.`, 'success');
         }
 
-        function removeItemFromRequestCart(idx) {
-            requestCartItems.splice(idx, 1);
+        function removeFromRequestCart(index) {
+            requestCart.splice(index, 1);
             renderRequestCart();
         }
 
         function clearRequestCart() {
-            requestCartItems = [];
+            requestCart = [];
             renderRequestCart();
         }
 
@@ -1457,104 +2447,277 @@
             const today = new Date().toISOString().split('T')[0];
 
             let itemsToSubmit = [];
-            if (requestCartItems.length > 0) {
-                itemsToSubmit = [...requestCartItems];
+            if (requestCart.length > 0) {
+                itemsToSubmit = [...requestCart];
             } else {
                 const itemId = document.getElementById('req-item-select').value;
                 const qty = Number(document.getElementById('req-qty').value);
                 const notes = document.getElementById('req-notes').value.trim();
                 const item = appState.items.find(i => i.id === itemId);
                 if (!item) {
-                    showToast('Pilih Item ATK', 'Silakan pilih item ATK yang tersedia terlebih dahulu.', 'error');
+                    showToast('Item Tidak Valid', 'Pilih item ATK yang tersedia.', 'error');
                     return;
                 }
-                itemsToSubmit = [{
-                    itemId: item.id,
-                    itemName: item.name,
-                    unit: item.unit,
-                    qty,
-                    notes
-                }];
+                if (qty > Number(item.stock)) {
+                    showToast('Stok Tidak Cukup', `Sisa stok ${item.name} hanya ${item.stock} ${item.unit}.`, 'error');
+                    return;
+                }
+                itemsToSubmit.push({ itemId: item.id, itemName: item.name, unit: item.unit, qty, notes });
             }
 
             const baseTime = Date.now();
-            const batchTag = itemsToSubmit.length > 1 ? `REQ-${String(baseTime).slice(-4)}` : null;
+            const createdReqs = itemsToSubmit.map((entry, idx) => ({
+                id: 'req-' + (baseTime + idx),
+                date: today,
+                requester,
+                userId: activeUser ? activeUser.id : 'u-guest',
+                itemId: entry.itemId,
+                itemName: entry.itemName,
+                qty: Number(entry.qty),
+                notes: entry.notes || '',
+                status: 'PENDING',
+                deliveredBy: null,
+                deliveredAt: null,
+                proofPhoto: null,
+                deliveryNote: ''
+            }));
 
-            const createdRequests = itemsToSubmit.map((entry, index) => {
-                const reqId = 'req-' + String(baseTime + index).slice(-4);
-                const noteWithBatch = batchTag
-                    ? `[Batch #${batchTag}] ${entry.notes || '-'}`
-                    : entry.notes;
-                return {
-                    id: reqId,
-                    date: today,
-                    requester,
-                    userId: activeUser ? activeUser.id : 'u3',
-                    itemId: entry.itemId,
-                    itemName: entry.itemName,
-                    qty: entry.qty,
-                    notes: noteWithBatch,
-                    status: 'PENDING',
-                    deliveredBy: null,
-                    deliveredAt: null,
-                    proofPhoto: null,
-                    deliveryNote: ''
-                };
-            });
+            createdReqs.slice().reverse().forEach(r => appState.requests.unshift(r));
+            appState.lastRequestId = createdReqs[0].id;
 
-            createdRequests.slice().reverse().forEach(r => appState.requests.unshift(r));
-            appState.lastRequestId = createdRequests[0].id;
-
-            const summaryText = itemsToSubmit.map(it => `${it.qty} ${it.unit} ${it.itemName}`).join(', ');
+            const summaryItemsText = itemsToSubmit.map(it => `${it.itemName} (${it.qty} ${it.unit})`).join(', ');
             appState.notifications.unshift({
-                id: 'n-' + Date.now(),
-                time: 'Baru saja',
-                title: createdRequests.length > 1
-                    ? `Request ATK Baru (${createdRequests.length} Item)`
-                    : `Request ATK Baru #${createdRequests[0].id.toUpperCase()}`,
-                message: `${requester} meminta ${summaryText}.`,
+                id: 'notif-' + Date.now(),
+                title: createdReqs.length > 1 ? `Request Multi-Item (${createdReqs.length} ATK)` : 'Permintaan ATK Baru',
+                message: `${requester} meminta: ${summaryItemsText}`,
+                time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
                 read: false,
-                requestId: createdRequests[0].id
+                requestId: createdReqs[0].id
             });
 
-            requestCartItems = [];
+            requestCart = [];
             document.getElementById('req-qty').value = 1;
             document.getElementById('req-notes').value = '';
-            renderRequestCart();
             saveLocalState();
             renderAll();
-            showToast('Permintaan Terkirim', `${createdRequests.length} item permintaan siap dikirim ke WhatsApp Admin & Petugas.`, 'success');
 
-            if (createdRequests.length > 1) {
-                openWaModalForBatchRequests(createdRequests, batchTag);
+            if (createdReqs.length > 1) {
+                openWaModalForBatchRequests(createdReqs);
             } else {
-                openWaModalForRequest(createdRequests[0].id);
+                openWaModalForRequest(createdReqs[0].id);
             }
 
             if (IS_GAS_ENV) {
-                if (createdRequests.length > 1) {
-                    callGasApi('submitBatchAtkRequestGAS', { reqs: createdRequests });
-                } else {
-                    callGasApi('submitAtkRequestGAS', { req: createdRequests[0] });
-                }
+                setSyncLoading(true, 'Mengirim permintaan ATK ke Google Spreadsheet...');
+                const apiCall = createdReqs.length > 1
+                    ? callGasApi('submitBatchAtkRequestGAS', { reqs: createdReqs })
+                    : callGasApi('submitAtkRequestGAS', { req: createdReqs[0] });
+
+                apiCall
+                    .then((data) => {
+                        setSyncLoading(false);
+                        if (data && Array.isArray(data.requests)) {
+                            appState.requests = data.requests;
+                            saveLocalState();
+                            renderAll();
+                        }
+                        showToast('Permintaan Terkirim', 'Permintaan ATK berhasil tersimpan ke Spreadsheet.', 'success');
+                    })
+                    .catch((err) => {
+                        setSyncLoading(false);
+                        showToast('Gagal Sync Request', err.message || 'Terjadi kesalahan saat menyimpan request.', 'error');
+                    });
+            } else {
+                showToast('Permintaan Terkirim', 'Permintaan ATK berhasil diajukan.', 'success');
             }
         }
 
         function openLastRequestWaModal() {
-            const targetId = appState.lastRequestId || appState.requests.find(r => r.status === 'PENDING')?.id;
+            const targetId = appState.lastRequestId || (appState.requests.find(r => r.status === 'PENDING')?.id);
             if (targetId) openWaModalForRequest(targetId);
         }
 
-        function openWaModalForBatchRequests(reqList, batchTag) {
-            if (!reqList || reqList.length === 0) return;
-            const first = reqList[0];
-            const itemsLines = reqList.map((r, idx) => {
-                const item = appState.items.find(i => i.id === r.itemId);
-                const unit = item ? item.unit : 'Pcs';
-                return `${idx + 1}. ${r.itemName} — *${r.qty} ${unit}* (#${r.id.toUpperCase()})`;
+        function openWaModalForBatchRequests(reqs) {
+            if (!reqs || reqs.length === 0) return;
+            const first = reqs[0];
+            const itemLines = reqs.map((r, i) => {
+                const it = appState.items.find(x => x.id === r.itemId);
+                const unit = it ? it.unit : 'Pcs';
+                return `${i + 1}. *${r.itemName}* — *${r.qty} ${unit}*${r.notes ? ` _(${r.notes})_` : ''}`;
             }).join('\n');
 
-            const message = `*NOTIFIKASI PERMINTAAN ATK BARU (${reqList.length} ITEM)*\n\n• Kode Batch: #${batchTag}\n• Tanggal: ${first.date}\n• Pemohon: ${first.requester}\n• Daftar Item ATK:\n${itemsLines}\n\nMohon segera diproses delivery melalui aplikasi *ATK Flow Pro*. Terima kasih.`;
+            const message = `*NOTIFIKASI PERMINTAAN ATK BARU (MULTI-ITEM)*\n\n• Tanggal: ${first.date}\n• Pemohon: ${first.requester}\n• Daftar Item Diminta:\n${itemLines}\n\nMohon segera diproses delivery melalui aplikasi *ATK Flow Pro*. Terima kasih.`;
+            showWaModalWithMessage(message);
+        }
+
+        function showWaModalWithMessage(message) {
+            document.getElementById('wa-preview-text').textContent = message;
+            const recipients = appState.users.filter(u => (u.role === 'ADMIN' || u.role === 'PETUGAS') && u.granted);
+            const listEl = document.getElementById('wa-recipients-list');
+            if (listEl) {
+                listEl.innerHTML = recipients.map(r => `
+                    <a href="https://wa.me/${formatWaNumber(r.wa)}?text=${encodeURIComponent(message)}" target="_blank" class="flex items-center justify-between p-3 rounded-2xl bg-pastel-cream dark:bg-slate-800 hover:bg-[#25D366]/15 border border-pastel-grey dark:border-pastel-slateBorder transition">
+                        <div>
+                            <div class="text-xs font-bold text-slate-800 dark:text-white">${r.name} <span class="text-[10px] px-1.5 py-0.5 rounded bg-pastel-blueLight text-pastel-darkBlue ml-1">${r.role}</span></div>
+                            <div class="text-[11px] font-mono text-slate-500">${r.wa}</div>
+                        </div>
+                        <span class="px-3 py-1.5 rounded-xl bg-[#25D366] text-white text-xs font-bold flex items-center gap-1">
+                            <i class="ph-fill ph-whatsapp-logo"></i> Kirim
+                        </span>
+                    </a>
+                `).join('');
+            }
+            const modal = document.getElementById('wa-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function renderRequestTab() {
+            const activeUser = getActiveUser();
+            const reqInput = document.getElementById('req-requester');
+            if (reqInput && activeUser && !reqInput.value) {
+                reqInput.value = `${activeUser.name} (${activeUser.dept})`;
+            }
+
+            filterRequestItemOptions();
+            renderRequestCart();
+
+            const reqs = appState.requests || [];
+            const tbody = document.getElementById('user-requests-tbody');
+            const cards = document.getElementById('user-requests-cards');
+            if (!tbody || !cards) return;
+
+            if (reqs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-xs text-slate-400">Belum ada riwayat permintaan ATK.</td></tr>`;
+                cards.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Belum ada riwayat permintaan ATK.</div>`;
+                return;
+            }
+
+            tbody.innerHTML = reqs.map(r => {
+                const item = appState.items.find(i => i.id === r.itemId);
+                const unit = item ? item.unit : 'Pcs';
+                const isPending = r.status === 'PENDING';
+                return `
+                    <tr class="hover:bg-pastel-cream/50 dark:hover:bg-slate-800/40 transition">
+                        <td class="py-3.5 px-5 text-xs font-mono text-slate-500">${r.date}</td>
+                        <td class="py-3.5 px-4">
+                            <span class="font-bold text-slate-800 dark:text-white block">${r.itemName}</span>
+                            <span class="text-[11px] text-slate-400">${r.requester}</span>
+                        </td>
+                        <td class="py-3.5 px-4 text-right font-extrabold">${r.qty} ${unit}</td>
+                        <td class="py-3.5 px-4">
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${isPending ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'}">
+                                ${isPending ? 'PENDING' : 'DELIVERED'}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-5 text-right">
+                            <button onclick="openWaModalForRequest('${r.id}')" class="px-2.5 py-1.5 rounded-xl bg-[#25D366]/15 text-[#15803d] dark:text-[#25D366] text-xs font-bold inline-flex items-center gap-1 hover:bg-[#25D366]/25 transition">
+                                <i class="ph-fill ph-whatsapp-logo"></i> Alert WA
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            cards.innerHTML = reqs.map(r => {
+                const item = appState.items.find(i => i.id === r.itemId);
+                const unit = item ? item.unit : 'Pcs';
+                const isPending = r.status === 'PENDING';
+                return `
+                    <div class="p-4 flex items-center justify-between gap-3 text-xs">
+                        <div>
+                            <span class="font-mono text-slate-400">${r.date}</span>
+                            <h4 class="font-bold text-sm text-slate-800 dark:text-white">${r.itemName} (${r.qty} ${unit})</h4>
+                            <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isPending ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'}">${r.status}</span>
+                        </div>
+                        <button onclick="openWaModalForRequest('${r.id}')" class="px-3 py-2 rounded-xl bg-[#25D366] text-white font-bold inline-flex items-center gap-1 shrink-0">
+                            <i class="ph-fill ph-whatsapp-logo"></i> WA
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterRequestItemOptions() {
+            const searchInp = document.getElementById('req-item-search');
+            const clearBtn = document.getElementById('req-item-search-clear');
+            const select = document.getElementById('req-item-select');
+            const countEl = document.getElementById('req-item-match-count');
+            if (!select) return;
+
+            const kw = (searchInp ? searchInp.value : '').toLowerCase().trim();
+            if (clearBtn) clearBtn.classList.toggle('hidden', kw.length === 0);
+
+            const prevVal = select.value;
+            const filtered = (appState.items || []).filter(i => {
+                if (!kw) return true;
+                return `${i.code} ${i.name} ${i.category}`.toLowerCase().includes(kw);
+            });
+
+            if (filtered.length === 0) {
+                select.innerHTML = `<option value="" disabled selected>-- Item tidak ditemukan --</option>`;
+                if (countEl) countEl.textContent = '0 cocok';
+            } else {
+                select.innerHTML = filtered.map(i => `<option value="${i.id}">${i.code} - ${i.name} (Stok: ${i.stock} ${i.unit})</option>`).join('');
+                if (prevVal && filtered.some(i => i.id === prevVal)) {
+                    select.value = prevVal;
+                }
+                if (countEl) countEl.textContent = kw ? `${filtered.length} cocok` : `${filtered.length} item`;
+            }
+            updateRequestStockHint();
+        }
+
+        function clearRequestItemSearch() {
+            const inp = document.getElementById('req-item-search');
+            if (inp) {
+                inp.value = '';
+                inp.focus();
+            }
+            filterRequestItemOptions();
+        }
+
+        function openSelectedRequestItemZoom() {
+            const itemId = document.getElementById('req-item-select')?.value;
+            if (itemId) openItemPhotoViewer(itemId);
+        }
+
+        function updateRequestStockHint() {
+            const itemId = document.getElementById('req-item-select')?.value;
+            const hint = document.getElementById('req-stock-hint');
+            const imgEl = document.getElementById('req-item-preview-img');
+            const codeEl = document.getElementById('req-item-preview-code');
+            const catEl = document.getElementById('req-item-preview-cat');
+            const nameEl = document.getElementById('req-item-preview-name');
+            const subEl = document.getElementById('req-item-preview-hint');
+
+            const item = (appState.items || []).find(i => i.id === itemId);
+            if (item) {
+                if (hint) hint.textContent = `Sisa stok tersedia: ${item.stock} ${item.unit}`;
+                if (imgEl) {
+                    imgEl.src = item.photoUrl || getDefaultItemPlaceholder(item.code);
+                    imgEl.onerror = () => { imgEl.src = getDefaultItemPlaceholder(item.code); };
+                }
+                if (codeEl) codeEl.textContent = item.code;
+                if (catEl) catEl.textContent = item.category;
+                if (nameEl) nameEl.textContent = item.name;
+                if (subEl) subEl.textContent = item.photoUrl ? 'Klik gambar untuk memperbesar foto produk' : 'Belum ada foto produk (klik untuk detail)';
+            } else {
+                if (hint) hint.textContent = 'Sisa stok tersedia: -';
+                if (imgEl) imgEl.src = getDefaultItemPlaceholder('ATK');
+                if (codeEl) codeEl.textContent = '-';
+                if (catEl) catEl.textContent = '-';
+                if (nameEl) nameEl.textContent = 'Item tidak tersedia';
+                if (subEl) subEl.textContent = '-';
+            }
+        }
+
+        function openWaModalForRequest(reqId) {
+            const req = appState.requests.find(r => r.id === reqId);
+            if (!req) return;
+            const item = appState.items.find(i => i.id === req.itemId);
+            const unit = item ? item.unit : 'Pcs';
+
+            const message = `*NOTIFIKASI PERMINTAAN ATK BARU*\n\n• ID Request: #${req.id.toUpperCase()}\n• Tanggal: ${req.date}\n• Pemohon: ${req.requester}\n• Item ATK: *${req.itemName}*\n• Jumlah: *${req.qty} ${unit}*\n• Catatan: ${req.notes || '-'}\n\nMohon segera diproses delivery melalui aplikasi *ATK Flow Pro*. Terima kasih.`;
 
             document.getElementById('wa-preview-text').textContent = message;
 
